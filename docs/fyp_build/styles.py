@@ -82,14 +82,10 @@ def configure_section(section, start=None, fmt=None):
     section.header_distance = Cm(1.25)
     section.footer_distance = Cm(1.25)
     section.different_first_page_header_footer = False
-    footer = section.footer
-    footer.is_linked_to_previous = False
-    paragraph = footer.paragraphs[0]
-    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    paragraph.clear()
-    run = paragraph.add_run("AICC  |  Lahore Garrison University  |  ")
-    _set_run_font(run, size=10, color=NAVY)
-    add_page_number(paragraph)
+    section.header.is_linked_to_previous = False
+    section.footer.is_linked_to_previous = False
+    section.header.paragraphs[0].clear()
+    section.footer.paragraphs[0].clear()
     if start is not None or fmt is not None:
         sect_pr = section._sectPr
         pg_num = sect_pr.find(qn("w:pgNumType"))
@@ -121,7 +117,7 @@ def new_document():
         style.font.name = "Times New Roman"
         style.font.size = Pt(size)
         style.font.bold = True
-        style.font.color.rgb = NAVY
+        style.font.color.rgb = BLACK
         style.font.italic = False
         style._element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
         sp = style.paragraph_format
@@ -173,10 +169,26 @@ def bullet(document, text, level=0):
     return paragraph
 
 
+def chapter_title(document, number, title, break_before=True):
+    paragraph = document.add_paragraph()
+    if break_before:
+        paragraph.paragraph_format.page_break_before = True
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(8)
+    paragraph.paragraph_format.line_spacing = 1.0
+    first = paragraph.add_run(f"Chapter {number}")
+    _set_run_font(first, size=20, bold=True, color=BLACK)
+    first.add_break()
+    second = paragraph.add_run(title)
+    _set_run_font(second, size=20, bold=True, color=BLACK)
+    return paragraph
+
+
 def heading(document, text, level=1):
     paragraph = document.add_heading(text, level=level)
     for run in paragraph.runs:
-        _set_run_font(run, size={1: 16, 2: 14, 3: 12}[level], bold=True, color=NAVY)
+        _set_run_font(run, size={1: 16, 2: 14, 3: 12}[level], bold=True, color=BLACK)
     return paragraph
 
 
@@ -188,7 +200,7 @@ def caption(document, text):
     paragraph.paragraph_format.space_after = Pt(12)
     paragraph.paragraph_format.keep_together = True
     run = paragraph.add_run(text)
-    _set_run_font(run, size=11, bold=True, italic=False, color=NAVY)
+    _set_run_font(run, size=12, bold=True, italic=False, color=BLACK)
     return paragraph
 
 
@@ -230,6 +242,55 @@ def add_table(document, headers, rows):
             set_cell_border(cell)
         prevent_row_split(table.rows[r_index + 1])
     document.add_paragraph().paragraph_format.space_after = Pt(6)
+    return table
+
+
+def add_kv_table(document, rows):
+    table = document.add_table(rows=len(rows), cols=2)
+    table.style = "Table Grid"
+    for index, (key, value) in enumerate(rows):
+        left = table.rows[index].cells[0]
+        right = table.rows[index].cells[1]
+        for cell, text, bold in ((left, key, True), (right, value, False)):
+            cell.text = ""
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.line_spacing = 1.0
+            run = paragraph.add_run(text)
+            _set_run_font(run, size=11, bold=bold)
+            set_cell_border(cell)
+            if bold:
+                shade_cell(cell, "F4F7FA")
+        prevent_row_split(table.rows[index])
+    document.add_paragraph().paragraph_format.space_after = Pt(6)
+    return table
+
+
+def screenshot_slot(document, caption, note):
+    table = document.add_table(rows=1, cols=1)
+    table.style = "Table Grid"
+    cell = table.cell(0, 0)
+    cell.text = ""
+    paragraph = cell.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(28)
+    paragraph.paragraph_format.space_after = Pt(28)
+    run = paragraph.add_run(note)
+    _set_run_font(run, size=14, bold=True, color=BLACK)
+    set_cell_border(cell)
+    tr = table.rows[0]._tr
+    tr_pr = tr.get_or_add_trPr()
+    height = OxmlElement("w:trHeight")
+    height.set(qn("w:val"), "4200")
+    height.set(qn("w:hRule"), "atLeast")
+    tr_pr.append(height)
+    caption_paragraph = caption and document.add_paragraph()
+    if caption_paragraph is not None:
+        caption_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        caption_paragraph.paragraph_format.space_before = Pt(6)
+        caption_paragraph.paragraph_format.space_after = Pt(8)
+        caption_run = caption_paragraph.add_run(caption)
+        _set_run_font(caption_run, size=12, bold=True)
     return table
 
 

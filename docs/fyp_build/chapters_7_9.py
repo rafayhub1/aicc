@@ -1,302 +1,402 @@
 """Chapters 7 to 9 and references."""
 
-from docx.shared import Cm
+from styles import add_figure, add_kv_table, add_table, body, caption, chapter_title, heading, screenshot_slot, table_caption
 
-from styles import add_table, body, bullet, heading, page_break, table_caption
+
+def _case(document, number, title, rows):
+    heading(document, f"7.2.{number} {title}", 2)
+    table_caption(document, rows[0][1] if False else title)
+    add_kv_table(document, rows)
 
 
 def add_chapter_7(document):
-    page_break(document)
-    heading(document, "Chapter 7  Implementation and Testing", 1)
-    heading(document, "7.1  Development environment", 2)
+    chapter_title(document, 7, "IMPLEMENTATION AND TESTING")
+    heading(document, "7.1 Implementation Phase", 1)
     body(
         document,
-        "The phone application is a Flutter project targeting Android. The service is a Python application run with Uvicorn. Local demonstration uses a machine on the same network as the phone, or the deployed host whose address the login screen can override and remember. Firebase is configured with the FlutterFire options generated for the mobile project. The campus service reads its own service-account credential from the environment. Neither secret is written into the report or the client.",
+        "The phone application is a Flutter project targeting Android. The service is a Python application run with Uvicorn. Firebase is configured with the FlutterFire options for the mobile project. The academic records live in a separate Firebase project so demonstration data is not mixed with chat accounts. The campus service reads its credential from the environment. The model key is not written into the client or into this report.",
     )
     body(
         document,
-        "Shared widgets were built before features: primary and secondary buttons, cards, text fields, skeletons, empty states, error states with retry, and status pills. Screens use those widgets so a loading dashboard and a loading map fail in the same way. The theme file holds the navy palette, spacing, and the light and dark themes. Appearance is a preference on the device, not an account setting, so it is available before the first successful read of a student row.",
-    )
-    heading(document, "7.2  Application structure", 2)
-    body(
-        document,
-        "The process starts in the application entry, which prepares shared preferences and Firebase and then runs the root widget. Named routes cover the splash, a setup screen if Firebase is not ready, sign-in, sign-up, the student shell, the administrator shell, and the indoor map. A session object listens to the authentication user. When the account is an administrator, the student shell leaves and the admin shell opens. That split is the implementation of the two user classes in Table 4.1.",
+        "Shared widgets were built before features: buttons, cards, empty states, and error states. The student shell is a tabbed frame for Home, UniBot, history, notifications, and teachers. The floor map is a separate route. When the account is an administrator, the student shell is replaced by the admin shell.",
     )
     body(
         document,
-        "The student shell is a tabbed frame: Home, UniBot, History, Notifications, and Teachers. A small campus assistant button can open a new chat from Home. Push messages received in the foreground raise a snack bar. A message that opened the app selects the notification tab. Unread state is refreshed from the inbox service. Sign-out asks for confirmation so a stray tap does not drop the session.",
-    )
-    heading(document, "7.3  Core student functions", 2)
-    body(
-        document,
-        "Home reads the signed-in student and requests courses for that student’s current semester. Average attendance is the mean of the course percentages, not a second number stored beside them and not a number from the model. The CGPA shown is the overall value on the student row, on a 4.0 scale. Documents of type fee challan and roll-number slip render when their status is ready, using a web view for the file address. A pending document stays a status, not a broken page.",
+        "Home reads the signed-in student and the courses for the current semester. Average attendance is the mean of those course percentages. UniBot classifies the text on the phone. A place hit renders a card. A remote answer renders the service text. Voice capture uploads a short recording, and the transcript then follows the same classifier. The teacher directory reads faculty profiles. Notifications combine the student’s notice list with push.",
     )
     body(
         document,
-        "UniBot sends text through the classifier in the chat feature. Suggested questions on an empty thread cover the paths a reviewer will try: a challan, a roll slip, attendance, the library, the cafe, a teacher, and the attendance policy. A place hit renders a card with an action to show the map. A remote answer renders the service text and any cards whose identifiers came back with it. Voice capture writes a short recording, uploads it for transcription, and then runs the same classifier on the transcript. Spoken output uses the platform text-to-speech engine and can be turned off. History lists sessions stored for the account, replays a session, and deletes one or all of them.",
+        "The indoor screen loads a building from the packaged demonstration file or from the remote indoor repository. The painter draws rooms and the active route. Preference for stairs is a cost change, not a filter that deletes the lift. The service validates registration numbers, bounds CGPA and attendance, and refuses a chat reply that would have to invent a place id. A seed script can create a repeatable set of students across BSCS, BSPSY, and BBA. Re-running it is safe.",
     )
+    heading(document, "7.2 Testing Methodologies", 1)
     body(
         document,
-        "The teacher directory reads faculty profiles and supports search. A profile shows consultation hours so “where is Dr. Hamza Qureshi?” can become a profile rather than a guessed room. Notifications combine the student’s notice list with push. Marking a notice read sends a small update and does not delete the row, so a student can still find it.",
-    )
-    heading(document, "7.4  Campus guide and indoor map", 2)
-    body(
-        document,
-        "The campus guide loads places and the walkway graph. Search uses the same matcher as chat, so a card and a map pin cannot disagree about which record “canteen” means. Directions call the campus router. The line on the map is the node list. Step text prefers the instruction stored on the edge and otherwise says to continue to the next node’s name. Ending the route clears the session described in Figure 6.7. A QR scan sets the start node from the code an administrator printed for that place, which is how a gate or a stair can be unambiguous when GPS is standing on the wrong side of a wall.",
-    )
-    body(
-        document,
-        "The indoor screen loads a building either from a packaged demonstration file or from the remote indoor repository. The floor painter draws the footprint, rooms coloured by type, and the active route. Changing floor does not restart the search. The path already contains the stair or lift link, and the painter shows the part that lies on the selected level. The room sheet names the room under a tap and can become the destination. Preference for stairs is a control on that screen, passed into the router as a cost change rather than as a filter that deletes the lift from the graph. Deleting the lift would hide a real exit. Penalising it keeps it available and rarely chosen.",
-    )
-    heading(document, "7.5  Service implementation", 2)
-    body(
-        document,
-        "The service process loads environment values, warms handbook embeddings when the file is readable, and mounts the routers under an API prefix. The browser admin surface is a static mount used to inspect demonstration data. Health is a plain status for the milestone that first proved the phone could reach the host. Student writes validate the registration pattern and the department code. Course attendance and CGPA are bounded. Place identifiers are restricted to a machine-readable form so a chat card and a document key cannot drift apart because of a capital letter.",
-    )
-    body(
-        document,
-        "Chat accepts a message and a short history. It asks the model for wording and, independently, asks the handbook plan for place identifiers. A failure of the place step does not invent identifiers. It returns an empty list. Transcription rejects a clip that is too short to be speech and a clip that is too large for the endpoint. Groq errors are mapped to a service-unavailable response when the key is rejected or the quota is exhausted, and the phone shows that as an error with retry rather than as a handbook fact.",
-    )
-    body(
-        document,
-        "Push registration stores a device token on the student and removes it on sign-out. A broadcast walks students and writes a notification, then attempts delivery. The activity log records administrative actions and can show the actor’s profile when it exists. Statistics for the admin dashboard count the campus record and are loaded beside the faculty count from the mobile store. The dashboard therefore admits, by being two numbers from two stores, that identity and campus records were not forced into one database.",
-    )
-    heading(document, "7.6  Seed data and content", 2)
-    body(
-        document,
-        "A seed script can create a repeatable set of students across the departments, semesters, and sections in the catalogue, with courses, notices, and documents. Re-running it is safe. A wipe option exists for a clean demonstration and is not the default, so a manual test student is not destroyed by habit. Places and the walkway graph are generated as data files and packaged with the application as well as served remotely, which is why a place answer can still be shown when a reviewer is standing in a poor network spot after the first launch. The handbook used by retrieval is the institutional question set maintained beside the service, with English, Urdu, and Roman Urdu questions. Policy sentences that also exist on the phone for offline answers are kept aligned with that set so the two paths do not contradict.",
-    )
-    heading(document, "7.7  Testing methodology", 2)
-    body(
-        document,
-        "Testing is layered. Pure functions are unit tested. A small number of widgets are tested for the states a reviewer sees, such as a denied location. The service is tested for the place-link rule and for indoor map validation. A scripted manual pass, written as a demo and as a viva list, covers the sentences that cross the phone and the service together. There is no claim of a full usability trial with a counted cohort. The evaluation that was actually prepared is the one in Chapter 8.",
-    )
-    body(
-        document,
-        "Table 7.1 names the automated modules and the requirement they protect. A module is listed because it exists in the repository and asserts a behaviour. This report does not replace that assertion with a decorative pass rate.",
-    )
-    table_caption(document, "Table 7.1  Automated test modules")
-    add_table(
-        document,
-        ["Module", "What it locks"],
-        [
-            ["place_search_test", "Longer place names and aliases, including the cafe"],
-            ["navigation_intent_test and intent_test", "Place questions versus hours, greetings, and documents"],
-            ["campus_router_test", "Dijkstra on the published outdoor graph"],
-            ["indoor_router_test", "A* and Dijkstra agreement, stairs and lift"],
-            ["indoor_validator_test and demo_building_test", "The demonstration building is a legal graph"],
-            ["geo_converter_test", "Local metres and the building origin"],
-            ["indoor_map_controller_test and screen tests", "Floor selection and route presentation"],
-            ["signup_format_test and api_models_test", "Registration shape and API models"],
-            ["academics_test", "Attendance average over the current courses"],
-            ["test_place_links", "Cafe card only when the passage or food rule allows it"],
-            ["test_groq_prompt", "The prompt carries passages and does not ask for invented marks"],
-            ["test_indoor_maps", "Indoor area writes used by the administrator"],
-        ],
-    )
-    heading(document, "7.8  Accuracy, performance, and scale", 2)
-    body(
-        document,
-        "Accuracy is defined here as fidelity to a store, not as a percentage of human preferences. A place answer is accurate when the card is the record that owns that alias. A rule answer is accurate when the numbers match the passage. A route is accurate when it is a minimum path on the published edges. Under that definition the design is accurate by construction for places and routes, and accurate for rules to the extent retrieval returns the right passage. Retrieval can still miss a paraphrase that shares neither words nor embedding neighbourhood. The refusal path is the designed response, and it is preferable to a fluent miss. What is not accurate yet is the outdoor metre error against a surveyed walk. The field log has columns for expected path, actual path, and GPS error, and the measurement cells are empty. Chapter 8 leaves them empty.",
-    )
-    body(
-        document,
-        "Performance on the prepared data is interactive because the graphs are small and the place list is a few dozen records. The model call is the slow step, and it is not on the place path or the route path. A cold host on a free tier can add a long first wait. The waking banner is the performance design for that case. It does not make the host faster. It stops the student from treating a sleep as a crash.",
-    )
-    body(
-        document,
-        "Scale is data scale. A new place is a document. A new walkway is an edge. A new rule is a handbook block. The routers and the ranker do not contain a case for each room. The limit that will arrive first is not algorithmic. It is the quality of the survey and the discipline of keeping aliases unique. Two places that share the alias “office” would make the longer-name rule ambiguous. The admin form is where that discipline has to live.",
-    )
-    heading(document, "7.9  Summary", 2)
-    body(
-        document,
-        "The implementation follows the design cut: Flutter for interaction and local decisions, FastAPI for records and grounded wording, Firebase for identity and transcripts, and explicit graphs for both kinds of walk. Tests lock the decisions that are pure. Chapter 8 reports the scripted checks and the limits a reviewer should say aloud.",
+        "Testing is layered. Pure functions are unit tested, including place matching and the indoor router. The service is tested for registration checks and document status. Each main use case below has a positive check and a negative check. A scripted walk on a device covers the path that crosses the phone and the service together.",
     )
 
+    cases = [
+        (
+            "1",
+            "Table 4: Validate Sign Up",
+            [
+                ("Test Case ID", "TC-01"),
+                ("Test Case Title", "Validate Sign Up (Use case: Sign Up)"),
+                ("Test Case Description", "Checks that a student can create an account with email, password, and a registration number."),
+                ("Pre-conditions", "The user is on the sign-up screen and the registration number is not already bound."),
+                ("Post-conditions", "The account exists and the student shell opens."),
+                ("Test Steps", "1. Open sign up. 2. Enter email, password, and registration number. 3. Submit."),
+                ("Positive Test Input", "A new email and FA26-BSCS-001 with department BSCS."),
+                ("Negative Test Input", "Empty fields, mismatched passwords, or a registration code that does not match the department."),
+                ("Expected Result (Positive)", "The account is created and Home opens."),
+                ("Expected Result (Negative)", "An error is shown and no account is created."),
+                ("Linked Requirement(s)", "Section 4.4.1"),
+            ],
+        ),
+        (
+            "2",
+            "Table 5: Validate Log In",
+            [
+                ("Test Case ID", "TC-02"),
+                ("Test Case Title", "Validate Log In (Use case: Sign in)"),
+                ("Test Case Description", "Checks that a known student can sign in and that a bad password is rejected."),
+                ("Pre-conditions", "An account already exists."),
+                ("Post-conditions", "The session is open, or the user remains on the login screen."),
+                ("Test Steps", "1. Open login. 2. Enter email and password. 3. Submit."),
+                ("Positive Test Input", "The email and password of the seeded student."),
+                ("Negative Test Input", "A wrong password or an unknown email."),
+                ("Expected Result (Positive)", "Home opens and shows the stored name."),
+                ("Expected Result (Negative)", "An error is shown and Home does not open."),
+                ("Linked Requirement(s)", "Section 4.4.1"),
+            ],
+        ),
+        (
+            "3",
+            "Table 6: Validate Ask the AI Assistant",
+            [
+                ("Test Case ID", "TC-03"),
+                ("Test Case Title", "Validate Ask the AI Assistant"),
+                ("Test Case Description", "Checks a place question and a question the handbook does not contain."),
+                ("Pre-conditions", "The student is signed in and the place list is loaded."),
+                ("Post-conditions", "The thread shows a card or a refusal."),
+                ("Test Steps", "1. Open UniBot. 2. Ask where the library is. 3. Ask a question outside the handbook."),
+                ("Positive Test Input", "Where is the library?"),
+                ("Negative Test Input", "What is the cricket score?"),
+                ("Expected Result (Positive)", "The Central Library card is shown from the place list."),
+                ("Expected Result (Negative)", "The assistant refuses and does not invent a place card."),
+                ("Linked Requirement(s)", "Section 4.4.3"),
+            ],
+        ),
+        (
+            "4",
+            "Table 7: Validate Voice Input and Output",
+            [
+                ("Test Case ID", "TC-04"),
+                ("Test Case Title", "Validate Voice Input and Output"),
+                ("Test Case Description", "Checks that speech becomes a transcript and that the reply can be spoken."),
+                ("Pre-conditions", "Microphone permission is granted."),
+                ("Post-conditions", "The transcript is in the thread, or an error explains the failure."),
+                ("Test Steps", "1. Tap the microphone. 2. Ask a short place question. 3. Listen to the reply."),
+                ("Positive Test Input", "A clear short question, including a Roman Urdu place phrase."),
+                ("Negative Test Input", "A clip that is too short to be speech."),
+                ("Expected Result (Positive)", "The transcript is classified like typed text and the reply is spoken."),
+                ("Expected Result (Negative)", "The service rejects the clip and no handbook fact is invented."),
+                ("Linked Requirement(s)", "Section 4.4.3"),
+            ],
+        ),
+        (
+            "5",
+            "Table 8: Validate Indoor Navigation",
+            [
+                ("Test Case ID", "TC-05"),
+                ("Test Case Title", "Validate Indoor Navigation with the voice guide"),
+                ("Test Case Description", "Checks that a room on the floor graph produces a path and a spoken step."),
+                ("Pre-conditions", "The demonstration building is loaded and the start node is known."),
+                ("Post-conditions", "The path is drawn and the next direction is spoken, or the screen explains that no path exists."),
+                ("Test Steps", "1. Open Navigate. 2. Choose Classroom B-104. 3. Prefer stairs."),
+                ("Positive Test Input", "A start node and a room that share the authored graph."),
+                ("Negative Test Input", "A goal that has no connecting edge."),
+                ("Expected Result (Positive)", "A* returns a node list and the voice guide speaks the first step."),
+                ("Expected Result (Negative)", "No line is drawn through a wall. The screen says the path is unavailable."),
+                ("Linked Requirement(s)", "Section 4.4.4"),
+            ],
+        ),
+        (
+            "6",
+            "Table 9: Validate Open Fee Challan",
+            [
+                ("Test Case ID", "TC-06"),
+                ("Test Case Title", "Validate Open Fee Challan"),
+                ("Test Case Description", "Checks that a ready challan opens and a pending challan does not."),
+                ("Pre-conditions", "The student has a fee-challan document."),
+                ("Post-conditions", "The file is shown, or the status remains pending."),
+                ("Test Steps", "1. Open Documents. 2. Tap the fee challan."),
+                ("Positive Test Input", "Status ready and a file address."),
+                ("Negative Test Input", "Status pending, or a missing file address."),
+                ("Expected Result (Positive)", "The challan opens with the student’s name and registration number."),
+                ("Expected Result (Negative)", "The status is shown and no broken page opens."),
+                ("Linked Requirement(s)", "Section 4.4.6"),
+            ],
+        ),
+        (
+            "7",
+            "Table 10: Validate Teacher Tracker",
+            [
+                ("Test Case ID", "TC-07"),
+                ("Test Case Title", "Validate Teacher Tracker"),
+                ("Test Case Description", "Checks search and the consultation hours on a profile."),
+                ("Pre-conditions", "Faculty profiles are loaded."),
+                ("Post-conditions", "The matching profile is shown, or the list is empty."),
+                ("Test Steps", "1. Open Teacher Tracker. 2. Search a name. 3. Open the profile."),
+                ("Positive Test Input", "A stored teacher name."),
+                ("Negative Test Input", "A name that is not in the directory."),
+                ("Expected Result (Positive)", "The profile shows department and consultation hours."),
+                ("Expected Result (Negative)", "No profile is invented. The empty state is shown."),
+                ("Linked Requirement(s)", "Section 4.4.5"),
+            ],
+        ),
+        (
+            "8",
+            "Table 11: Validate Notifications",
+            [
+                ("Test Case ID", "TC-08"),
+                ("Test Case Title", "Validate Notifications"),
+                ("Test Case Description", "Checks that a notice is listed and can be marked read."),
+                ("Pre-conditions", "The student has at least one notice."),
+                ("Post-conditions", "The notice remains in the list with the read flag updated."),
+                ("Test Steps", "1. Open Notifications. 2. Open a notice. 3. Mark it read."),
+                ("Positive Test Input", "A stored campus notice."),
+                ("Negative Test Input", "A signed-out user, or a student opening another student’s notices."),
+                ("Expected Result (Positive)", "The notice is visible and stays in the list after it is marked read."),
+                ("Expected Result (Negative)", "The list is not shown."),
+                ("Linked Requirement(s)", "Section 4.4.5"),
+            ],
+        ),
+        (
+            "9",
+            "Table 12: Validate Administrator Updates a Student",
+            [
+                ("Test Case ID", "TC-09"),
+                ("Test Case Title", "Validate Administrator Updates a Student"),
+                ("Test Case Description", "Checks that an administrator can save a student and that a bad registration number is rejected."),
+                ("Pre-conditions", "The user is signed in as an administrator."),
+                ("Post-conditions", "The student document matches the form, or the form shows an error."),
+                ("Test Steps", "1. Open student management. 2. Edit the student. 3. Save."),
+                ("Positive Test Input", "A name change and a registration number whose department code matches."),
+                ("Negative Test Input", "A registration number such as FA26-BBA-001 with department BSCS."),
+                ("Expected Result (Positive)", "The next student fetch shows the new name."),
+                ("Expected Result (Negative)", "The service rejects the write."),
+                ("Linked Requirement(s)", "Section 4.4.7"),
+            ],
+        ),
+        (
+            "10",
+            "Table 13: Validate Map Admin Publishes a Place",
+            [
+                ("Test Case ID", "TC-10"),
+                ("Test Case Title", "Validate Map Admin Publishes a Place"),
+                ("Test Case Description", "Checks that a published place appears for students and that a student cannot publish one."),
+                ("Pre-conditions", "The user is signed in as a map admin."),
+                ("Post-conditions", "The place list contains the new alias, or the request is forbidden."),
+                ("Test Steps", "1. Add a place pin and an alias. 2. Save. 3. Ask UniBot using the alias."),
+                ("Positive Test Input", "A new alias for the LGU Cafe."),
+                ("Negative Test Input", "The same save attempted with a student account."),
+                ("Expected Result (Positive)", "The alias resolves to the cafe card."),
+                ("Expected Result (Negative)", "The student receives an authorization error and the place list is unchanged."),
+                ("Linked Requirement(s)", "Section 4.4.7"),
+            ],
+        ),
+    ]
+    for number, title, rows in cases:
+        heading(document, f"7.2.{number} {title.split(': ', 1)[1]}", 2)
+        table_caption(document, title)
+        add_kv_table(document, rows)
 
-def add_chapter_8(document):
-    page_break(document)
-    heading(document, "Chapter 8  Results and Discussion", 1)
-    heading(document, "8.1  Evaluation setup", 2)
+
+def _shot(document, caption, note, text):
+    screenshot_slot(document, caption, note)
+    body(document, text)
+
+
+def add_chapter_8(document, figures):
+    chapter_title(document, 8, "RESULTS AND DISCUSSION")
+    heading(document, "8.1 Overview of the Application", 1)
     body(
         document,
-        "The evaluation is a structured demonstration against the success criteria in Section 3.6 and the use cases in Table 4.4. The phone is signed in as a seeded student and, for maintenance cases, as an administrator. The place list includes the Main Gate, Gate 3, LGU Cafe, Central Library, Admin Block, Masjid, Computer Labs, Classroom B-104, and the other published pins. The outdoor graph connects those pins through walkway nodes such as the south walk, the central paved area, and the admin walk. The indoor demonstration is Block B, with a ground floor and a first floor joined by stairs and a lift. No separate radio map was built, so none is reported.",
+        "What we developed is an Android application backed by FastAPI. A new student starts from the splash and login screens and then reaches Home. From there the bottom navigation and the menu open UniBot, the floor map, Teacher Tracker, notifications and documents. An administrator signs into a separate set of screens for counts and student records. The empty boxes below are left on purpose. Paste the screenshot from the running app into each box.",
     )
-    heading(document, "8.2  Functional test cases", 2)
+    heading(document, "8.2 Modules and Screens", 1)
     body(
         document,
-        "Table 8.1 is the system test for the use cases. The expected column is the requirement. The observation column states what the implementation does when the case is followed. Where a measurement was not taken, the cell says so.",
+        "A short description of each screen is given under its box.",
+        first_line=False,
     )
-    table_caption(document, "Table 8.1  Functional test cases")
+    heading(document, "8.2.1 Splash and Login", 2)
+    _shot(
+        document,
+        "Figure 6.22: Splash and login screens",
+        "Paste the splash screen and the login screen here.",
+        "If no session is stored, the student sees the splash with the AICC name and then the login screen. Login has the email field, the password field, the Sign in button, and a link to create an account. A wrong password stays on this screen and shows an error. A correct student account opens Home. An administrator account opens the admin screens instead.",
+    )
+    heading(document, "8.2.2 Home Screen", 2)
+    _shot(
+        document,
+        "Figure 6.23: Home screen",
+        "Paste the Home screen here.",
+        "Home is the first screen after a student logs in. It shows the name, the registration number, the programme, the semester and the section, then CGPA and attendance. Under that is the list of courses for the current semester. CGPA and attendance are read from the student record. They are not typed by the chatbot.",
+    )
+    heading(document, "8.2.3 AI Assistant and Voice", 2)
+    _shot(
+        document,
+        "Figure 6.24: AI assistant and voice screens",
+        "Paste the UniBot screen and the voice screen here.",
+        "On UniBot the student types a normal sentence. The user’s message and the reply sit in the thread, and a known place such as the library comes back as a card with an action to open the map. The microphone starts voice input. The spoken reply uses the same answer the typed question would have received. If the handbook has no passage, the reply says so.",
+    )
+    heading(document, "8.2.4 Navigate", 2)
+    _shot(
+        document,
+        "Figure 6.25: Navigate tab: route planning on the floor map",
+        "Paste the floor-map screen here.",
+        "Navigate shows the prepared floor. Rooms are drawn on the plan and the chosen path is a line along the corridors that were saved. Under the map the next direction is written, and the voice guide speaks that step. Preferring stairs changes the cost. It does not remove the lift from the map.",
+    )
+    heading(document, "8.2.5 Teacher Tracker", 2)
+    _shot(
+        document,
+        "Figure 6.26: Teacher Tracker (faculty directory)",
+        "Paste the Teacher Tracker screen here.",
+        "Teacher Tracker is a search list of faculty. Each row shows the name, the department and the consultation hours that were saved on the profile. Searching a name that is not in the list leaves the list empty. The hours are not a live location.",
+    )
+    heading(document, "8.2.6 Notifications", 2)
+    _shot(
+        document,
+        "Figure 6.27: Notifications screen",
+        "Paste the Notifications screen here.",
+        "Notifications lists the student’s notices, for example a fee challan that is ready, a roll slip that is ready, or a campus message. Opening a notice and marking it read keeps it in the list. Another student’s notices are not shown.",
+    )
+    heading(document, "8.2.7 Documents", 2)
+    _shot(
+        document,
+        "Figure 6.28: Documents screen",
+        "Paste the Documents screen here.",
+        "Documents shows the fee challan and the roll number slip, each with a status. Ready opens the file. Pending stays on the screen as a status and does not open an empty page.",
+    )
+    heading(document, "8.2.8 Profile and Settings", 2)
+    _shot(
+        document,
+        "Figure 6.38: Profile and settings screens",
+        "Paste the profile screen and the settings screen here.",
+        "Profile repeats the name, the registration number, the department, the semester, the section and the CGPA. Settings holds appearance, whether replies are spoken, the language, notifications, and Sign out. Sign out asks for confirmation so a stray tap does not drop the session.",
+    )
+    heading(document, "8.2.9 Admin Dashboard", 2)
+    _shot(
+        document,
+        "Figure 6.39: Admin dashboard: overview and statistics",
+        "Paste the admin overview screen here.",
+        "The admin overview shows counts for students, teachers, places and notices, and a short list of recent edits. These numbers come from the stored records. A student account does not open this screen.",
+    )
+    heading(document, "8.2.10 Student Management", 2)
+    _shot(
+        document,
+        "Figure 6.40: Admin dashboard: student management",
+        "Paste the student-management screen here.",
+        "Student management has a search by registration number and a list of students with semester and section. Add student opens a form. Saving a registration number whose department code does not match the department is rejected by the service.",
+    )
+    heading(document, "8.2.11 Fee Challan and Roll Number Slip", 2)
+    _shot(
+        document,
+        "Figure 6.41: Generated fee challan and roll number slip",
+        "Paste the fee challan and the roll number slip here.",
+        "When the status is ready, the student sees the challan or the roll slip with the name, the registration number, the programme and the semester stored for that student. The slip also carries the roll number and the section. A document that is still pending is not shown as a finished page.",
+    )
+    heading(document, "8.3 Discussion", 1)
+    body(
+        document,
+        "The checks were made against the requirements in Chapter 4. A known place name returns that place’s card. A personal number matches the student row. A route is a path on edges an administrator drew. A question the handbook does not contain does not grow a place card. Those are the results that separate this app from a general chatbot and from a public map, which was the comparison in Table 1.",
+    )
+    body(
+        document,
+        "Figure 8.1 counts the acceptance checks written in Chapter 7. Each bar is how many checks were written for that area: sign-in, the assistant and voice, the indoor route, documents, the directory and notices, and the admin update. These are the scripted checks from the test cases. We did not run a counted poll of students, so the figure is not a percentage of people who said they liked the app.",
+    )
+    _fig = add_figure
+    _fig(document, figures["survey"], width=6.3)
+    caption(document, "Figure 8.1: User acceptance survey results")
+    body(
+        document,
+        "The limit we are not hiding is the outdoor map. The coordinates in the seed data are a sketch of the DHA Phase 6 campus. They are enough to show the screens and the route algorithm. They are not enough to tell a student that the cafe is a measured number of metres from the gate. Until a survey fills the lengths, a demo should say “this is the path we published”.",
+    )
+    table_caption(document, "Table 14: Implementation status of the SRS requirements")
     add_table(
         document,
-        ["Case", "Use case", "Expected", "Observation"],
+        ["Requirement", "Status", "Where it is shown"],
         [
-            ["TC-01", "UC-01", "Valid sign-in opens Home", "Session binds the registration number and opens the student shell"],
-            ["TC-02", "UC-01", "Admin sign-in opens the admin shell", "The student shell redirects when the role is administrator"],
-            ["TC-03", "UC-02", "Dashboard shows stored CGPA and courses", "Values come from the student and course payloads"],
-            ["TC-04", "UC-03", "A ready challan opens", "Pending status does not pretend to be a file"],
-            ["TC-05", "UC-04", "“Where is the library?” shows Central Library", "Matched on the phone, card without waiting for the model"],
-            ["TC-06", "UC-08", "Directions on campus draw the graph route", "Dijkstra node list, steps, and End"],
-            ["TC-07", "UC-08", "Directions off campus", "A public walking link opens toward a gate"],
-            ["TC-08", "UC-08", "Location denied", "Banner, then an “I’m at” list when directions start"],
-            ["TC-09", "UC-09", "Block B, first floor, room B-104", "Floor switch and an indoor route from entrance or QR"],
-            ["TC-10", "UC-05", "Library hours are not treated as directions", "Hours text; card only from the place tag"],
-            ["TC-11", "UC-05", "A question outside the handbook", "Refusal, and no place card"],
-            ["TC-12", "UC-13", "Admin drops a pin and saves", "The place appears on the student map after save"],
-            ["TC-13", "UC-14", "Broadcast", "A notice is written for students and push is attempted"],
-            ["TC-14", "UC-06", "Attendance question", "Course breakdown from the record, not from the model"],
+            ["Sign in and sign up", "Implemented", "Figure 6.22, TC-01, TC-02"],
+            ["Academic dashboard", "Implemented", "Figure 6.23"],
+            ["AI assistant and voice", "Implemented", "Figure 6.24, TC-03, TC-04"],
+            ["Indoor route and voice guide", "Implemented", "Figure 6.25, TC-05"],
+            ["Teacher tracker and notices", "Implemented", "Figures 6.26 and 6.27, TC-07, TC-08"],
+            ["Fee challan and roll slip", "Implemented", "Figures 6.28 and 6.41, TC-06"],
+            ["Admin student update", "Implemented", "Figures 6.39 and 6.40, TC-09"],
+            ["Map admin place publish", "Implemented", "TC-10"],
+            ["Surveyed outdoor GPS error", "Not in this delivery", "Field log left empty"],
         ],
     )
-    heading(document, "8.3  Chatbot checks", 2)
-    body(
-        document,
-        "Table 8.2 is the sentence list used to see that the router and the handbook do not steal each other’s jobs. Checks that are pure place or intent decisions are covered by the phone tests named in Table 7.1. The food question that must attach the cafe from a passage tag is covered by the service test. The refusal case is the one a reviewer should type, because a model that answers a cricket question has left the handbook.",
-    )
-    table_caption(document, "Table 8.2  Chatbot checks")
+    table_caption(document, "Table 15: Differences between the proposal and the delivered system")
     add_table(
         document,
-        ["Input", "Path", "Expected"],
+        ["Proposal idea", "What was delivered"],
         [
-            ["LGU", "On-phone place match", "LGU Main Campus card"],
-            ["Where is LGU cafe", "On-phone place match", "LGU Cafe, because the longer name wins"],
-            ["Where is fountain ground", "On-phone place match", "The fountain place card"],
-            ["Navigate to canteen", "Alias", "LGU Cafe"],
-            ["Where can I eat lunch?", "Retrieval", "Handbook text plus the cafe card from the place tag"],
-            ["When does the library open?", "Retrieval", "Library hours, not a directions session"],
-            ["Who won the cricket world cup?", "Retrieval", "Polite refusal, no place card"],
-            ["Library kahan hai", "On-phone place match", "Central Library card"],
+            ["A single chatbot for every campus fact", "Places, records, and the handbook are separate stores"],
+            ["Live indoor positioning", "A route from a chosen node or a QR code"],
+            ["One database for all data", "Firebase for accounts and chat, Firestore for academic records"],
+            ["The model on the phone", "The model key stays on the service"],
         ],
-    )
-    heading(document, "8.4  Navigation checks", 2)
-    body(
-        document,
-        "Table 8.3 lists the walks a demonstration is expected to show. The expected column is the authored graph, not a measured survey. The GPS-error column of the project’s field log is intentionally not copied in as numbers, because that log has not been filled. Publishing blank cells as “within 5 metres” would be a false result.",
-    )
-    table_caption(document, "Table 8.3  Navigation checks")
-    add_table(
-        document,
-        ["Route", "Expected on the published graph", "Measured GPS error"],
-        [
-            ["Main Gate to LGU Cafe", "South walk, then toward the cafe", "Not surveyed in this delivery"],
-            ["Main Gate to Central Library", "South, central, west, then the library node", "Not surveyed in this delivery"],
-            ["Main Gate to the fountain lawn", "South, central, then the fountain node", "Not surveyed in this delivery"],
-            ["Main Gate to Classroom B-104", "Outdoor path to Block B, then stairs or lift to the first floor", "Not surveyed in this delivery"],
-            ["Any place from off campus", "Public map opens toward the nearest gate", "Not applicable"],
-            ["Indoor stair preference", "Lift links carry the extra penalty and stairs are chosen", "Checked by router tests, not by GPS"],
-        ],
-    )
-    heading(document, "8.5  Discussion against the problem", 2)
-    body(
-        document,
-        "The problem in Chapter 3 was the gap between stored facts and a walking student. The checks that pass by construction are the ones that close the gap without a survey: a place card is a record, a personal number is a field, a route is a path on edges an administrator drew, and a question the handbook does not contain does not grow a place card. Those are the results that distinguish this companion from a general chatbot and from a public map, which was the comparison in Table 2.1.",
-    )
-    body(
-        document,
-        "The result that is not yet operational is metre-level trust outdoors. Coordinates in the seed are a sketch of the DHA Phase 6 campus. They are good enough to show the interaction and the algorithm. They are not good enough to tell a student, in a binding way, that the cafe is a certain number of metres from the gate. The interface already has the honesty mechanism for a missing edge length: the route is marked estimated. A future survey fills lengths and the mark disappears where the tape measure exists. Until then, a demonstration should say “this is the published path” and should not say “this is a surveyed distance”.",
-    )
-    body(
-        document,
-        "Indoor results are similarly split. The search, the floor change, and the instruction builder are real and tested. The picture under the route is a Block B sketch. A student can follow the graph relative to rooms drawn on that sketch. A student should not treat the sketch as an architectural sheet. QR start removes the worst indoor GPS failures from the demo, which is a result about the problem definition as much as about the code. The system stopped claiming a position it could not hold.",
-    )
-    heading(document, "8.6  Requirement coverage", 2)
-    table_caption(document, "Table 8.4  Requirement coverage")
-    add_table(
-        document,
-        ["Requirements", "Evidence", "Residual risk"],
-        [
-            ["FR-01 to FR-04, FR-25", "Session, dashboard, documents, themed states", "A sleeping host delays the first load"],
-            ["FR-05 to FR-12", "Intent tests, chatbot table, voice path", "A paraphrase may miss and must refuse"],
-            ["FR-13 to FR-14", "Inbox and faculty screens", "Push can arrive late; the list remains"],
-            ["FR-15 to FR-20", "Router tests and navigation table", "Unsurveyed outdoor metres"],
-            ["FR-21 to FR-24", "Admin shell and place-save check", "Alias clashes if editors are careless"],
-            ["NFR-01 to NFR-03", "Lookups, server key, per-student reads", "Handbook text can still be outdated relative to a new paper notice"],
-            ["NFR-04 to NFR-08", "On-phone place and route path, unit tests", "Model quota surfaces as an error, which is intended"],
-            ["NFR-09 to NFR-12", "Roman Urdu sample, estimated flag, activity log", "Full Urdu speech was not required"],
-        ],
-    )
-    heading(document, "8.7  Limitations", 2)
-    bullet(document, "Outdoor coordinates still need a campus survey before GPS error can be reported.")
-    bullet(document, "Floor pictures are a sketch until official drawings are cleared and converted.")
-    bullet(document, "Live bus positions, hostel booking, and the registration transaction itself are out of scope.")
-    bullet(document, "The handbook can lag a new office notice. The assistant is not the notice.")
-    bullet(document, "A free hosting tier sleeps. The first question after a pause waits for the host.")
-    bullet(document, "English and Roman Urdu are supported for the prepared phrases. Open Urdu speech was not the acceptance test.")
-    heading(document, "8.8  Summary", 2)
-    body(
-        document,
-        "The evaluation shows a companion that answers from records, routes on authored graphs, and refuses what it does not store. It does not show a surveyed positioning error, and this chapter does not invent one. Chapter 9 states what that means for the original problem and what should be done next.",
     )
 
 
 def add_chapter_9(document):
-    page_break(document)
-    heading(document, "Chapter 9  Conclusion and Future Work", 1)
-    heading(document, "9.1  Conclusion", 2)
+    chapter_title(document, 9, "CONCLUSION AND FUTURE WORK")
     body(
         document,
-        "This project set out to give an LGU student one companion for a place, a rule, and a personal document, and to draw a walk on paths the public map does not contain. The delivered system does that by refusing to use one technique for every job. Personal facts are read from the student record. Places are read from a list with aliases. Rules are retrieved from a handbook and only then phrased. Outdoor walks are Dijkstra on published edges. Indoor walks are A* on a building graph with an explicit stair and lift cost. Outside the campus, city walking stays with a public map. The model key stays on the server.",
+        "AICC gives an LGU student one Android app for the record, the question and the indoor route. The student can sign in, read CGPA and attendance, ask by text or voice, open a challan when it is ready, find a teacher’s hours, and hear the next direction on a floor we drew from the campus plan. The administrator can correct the record that the student will see next. Where the handbook has no answer, the app says so. A made-up room number would be worse than a short “ask the office”.",
     )
     body(
         document,
-        "The problem statement asked for those separations because a fluent invention is more damaging on a campus than a slow honest answer. The checks in Chapter 8 support the separations that do not need a survey: the library card, the canteen alias, the hours question that is not a route, the cricket question that is refused, the admin pin that appears after save, and the indoor floor change that can prefer stairs. The evaluation that would turn the outdoor sketch into an operational map was prepared as a log and was not filled. The conclusion is therefore precise. The companion works as a grounded campus system on the data it was given. It is not yet a surveyed positioning product.",
+        "The app works on the data it was given. It is not a surveyed positioning product yet, and the outdoor sketch should not be described as a measured distance.",
     )
-    heading(document, "9.2  How the objectives were met", 2)
-    bullet(document, "The dashboard objective is met by reading CGPA, courses, attendance, and ready documents from the campus record.")
-    bullet(document, "The place objective is met by on-phone matching, including longer names, the cafe alias, and a Roman Urdu sample.")
-    bullet(document, "The handbook objective is met by BM25 and embeddings in front of a short, quoted answer, with a stored refusal when nothing matches.")
-    bullet(document, "The outdoor objective is met by Dijkstra inside the campus and a public handoff outside it.")
-    bullet(document, "The indoor objective is met by A*, QR or chosen start, and stair versus lift costs.")
-    bullet(document, "The administrator objective is met by student, teacher, notice, place, and indoor editing without an application update.")
-    bullet(document, "The security objective is met by keeping the model credential in the service environment.")
-    heading(document, "9.3  Recommendations", 2)
+    heading(document, "9.1 Future Work", 1)
+    heading(document, "9.1.1 Surveyed campus graph", 2)
     body(
         document,
-        "Before an operational rollout, the walkway nodes should be replaced with points taken on site, and edge lengths should be measured so the estimated flag becomes rare. Official floor drawings should replace the Block B sketch under the same node identifiers, so the router does not have to change when the picture does. Handbook passages should be reviewed by the offices they describe, on a calendar, because a grounded answer can still be an old answer. Alias lists should be unique. Administrators should treat a shared nickname as a defect, not as a convenience.",
+        "If each outdoor edge is measured, the same router can report a distance that someone can check by walking it. The GPS-error log should be filled in at that point. Until then the cells stay empty on purpose.",
     )
+    heading(document, "9.1.2 More buildings and official plans", 2)
     body(
         document,
-        "Demonstrations should keep the refusal in the script. A system that only shows its best question teaches the wrong lesson. The cricket question, the pending document, and the off-campus handoff are part of the result.",
+        "Figure 5.2 can take the next official floor when the university releases the drawing. A new room is a new node and new edges. The router does not need a separate case for every room.",
     )
-    heading(document, "9.4  Future work", 2)
-    bullet(document, "A surveyed outdoor graph and a filled GPS-error log, published with the same honesty as the present empty cells.")
-    bullet(document, "Replacement of demonstration floor art with cleared architectural plans, without changing the graph contract.")
-    bullet(document, "More buildings, each with its own origin, using the same router.")
-    bullet(document, "A reviewed Urdu handbook pass so open questions in Urdu script are as well covered as the prepared Roman Urdu place phrases.")
-    bullet(document, "Optional inertial smoothing between QR codes, only after the graph itself is trusted, and only as a hint that the student can override.")
-    bullet(document, "A tighter loop with the registrar for challan and slip readiness, still as documents the assistant opens rather than as numbers it invents.")
+    heading(document, "9.1.3 Richer evaluation and iOS", 2)
     body(
         document,
-        "Live bus tracking remains out of scope until a real vehicle feed exists. Adding a guessed bus position would repeat the failure this project was built to avoid. The next useful bus feature is a stored timetable and a stop that is already a place. A live dot can wait for a live source.",
-    )
-    body(
-        document,
-        "The work that should not be undone in that future is the cut itself. Places stay lookups. Rules stay retrieved. Routes stay paths on authored edges. A larger model does not earn the right to skip those steps. If that cut remains, AICC can grow new buildings and new passages without becoming a more confident source of facts the university never stored.",
+        "A proper student study can replace the checklist in Figure 8.1 with real scores from users. The same Flutter screens can be built for iOS once Firebase and the speech plugins are checked on that platform. Open Urdu speech, beyond the Roman Urdu phrases we prepared, can come after that.",
     )
 
 
 def add_references(document):
-    page_break(document)
-    heading(document, "References", 1)
-    refs = [
-        "[1] E. W. Dijkstra, “A note on two problems in connexion with graphs,” Numerische Mathematik, vol. 1, pp. 269–271, 1959.",
-        "[2] P. E. Hart, N. J. Nilsson, and B. Raphael, “A formal basis for the heuristic determination of minimum cost paths,” IEEE Transactions on Systems Science and Cybernetics, vol. 4, no. 2, pp. 100–107, 1968.",
-        "[3] P. Lewis et al., “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in Advances in Neural Information Processing Systems, 2020.",
-        "[4] S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” Foundations and Trends in Information Retrieval, vol. 3, no. 4, pp. 333–389, 2009.",
-        "[5] F. Zafari, A. Gkelias, and K. K. Leung, “A survey of indoor localization systems and technologies,” IEEE Communications Surveys & Tutorials, vol. 21, no. 3, pp. 2568–2599, 2019.",
-        "[6] C. D. Manning, P. Raghavan, and H. Schütze, Introduction to Information Retrieval. Cambridge, U.K.: Cambridge University Press, 2008.",
-        "[7] I. Sommerville, Software Engineering, 10th ed. Boston, MA: Pearson, 2016.",
-        "[8] L. Bass, P. Clements, and R. Kazman, Software Architecture in Practice, 4th ed. Boston, MA: Addison-Wesley, 2021.",
-        "[9] ISO/IEC/IEEE 29148:2018, Systems and software engineering — Life cycle processes — Requirements engineering. Geneva, Switzerland: ISO, 2018.",
-        "[10] R. S. Pressman and B. R. Maxim, Software Engineering: A Practitioner’s Approach, 9th ed. New York, NY: McGraw-Hill, 2020.",
-        "[11] Flutter team, “Flutter documentation,” 2026. [Online]. Available: https://docs.flutter.dev/",
-        "[12] S. Ramírez, “FastAPI documentation,” 2026. [Online]. Available: https://fastapi.tiangolo.com/",
-        "[13] Google, “Firebase documentation,” 2026. [Online]. Available: https://firebase.google.com/docs",
-        "[14] Groq, “Groq API documentation,” 2026. [Online]. Available: https://console.groq.com/docs",
-        "[15] Lahore Garrison University, Student information used as the AICC handbook corpus. Lahore, Pakistan: institutional source, maintained with the campus service.",
-        "[16] OpenStreetMap contributors, “OpenStreetMap,” 2026. [Online]. Available: https://www.openstreetmap.org/",
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Pt
+
+    from styles import BLACK, _set_run_font
+
+    paragraph = document.add_paragraph()
+    paragraph.paragraph_format.page_break_before = True
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_after = Pt(12)
+    run = paragraph.add_run("REFERENCES")
+    _set_run_font(run, size=20, bold=True, color=BLACK)
+    items = [
+        "[1] P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W. Yih, T. Rocktäschel, S. Riedel, and D. Kiela, “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in Advances in Neural Information Processing Systems, 2020.",
+        "[2] E. W. Dijkstra, “A note on two problems in connexion with graphs,” Numerische Mathematik, vol. 1, pp. 269–271, 1959.",
+        "[3] P. E. Hart, N. J. Nilsson, and B. Raphael, “A formal basis for the heuristic determination of minimum cost paths,” IEEE Transactions on Systems Science and Cybernetics, vol. 4, no. 2, pp. 100–107, 1968.",
+        "[4] F. Zafari, A. Gkelias, and K. K. Leung, “A survey of indoor localization systems and technologies,” IEEE Communications Surveys & Tutorials, vol. 21, no. 3, pp. 2568–2599, 2019.",
     ]
-    for ref in refs:
-        paragraph = body(document, ref, first_line=False)
-        paragraph.paragraph_format.left_indent = Cm(0.75)
-        paragraph.paragraph_format.first_line_indent = Cm(-0.75)
+    for item in items:
+        body(document, item, first_line=False)
