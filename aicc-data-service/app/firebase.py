@@ -4,6 +4,8 @@ Academic students, courses, and documents use the default app. Places,
 accounts, and push tokens use the named "mobile" app.
 """
 
+import threading
+
 import firebase_admin
 from firebase_admin import auth, credentials, firestore
 
@@ -12,14 +14,20 @@ from app.config import settings
 _db = None
 _mobile_db = None
 _MOBILE_APP = "mobile"
+_init_lock = threading.Lock()
 
 
 def init_firebase() -> None:
     """Create the default Firebase app once, from the academic service account."""
-    if firebase_admin._apps.get("[DEFAULT]") is not None:
-        return
-    cred = credentials.Certificate(settings.get_service_account_dict())
-    firebase_admin.initialize_app(cred)
+    with _init_lock:
+        if firebase_admin._apps.get("[DEFAULT]") is not None:
+            return
+        cred = credentials.Certificate(settings.get_service_account_dict())
+        try:
+            firebase_admin.initialize_app(cred)
+        except ValueError:
+            if firebase_admin._apps.get("[DEFAULT]") is None:
+                raise
 
 
 def get_db():
@@ -33,11 +41,18 @@ def get_db():
 
 def get_mobile_app():
     """Firebase app that holds campus places and student accounts."""
-    existing = firebase_admin._apps.get(_MOBILE_APP)
-    if existing is not None:
-        return existing
-    cred = credentials.Certificate(settings.get_mobile_service_account_dict())
-    return firebase_admin.initialize_app(cred, name=_MOBILE_APP)
+    with _init_lock:
+        existing = firebase_admin._apps.get(_MOBILE_APP)
+        if existing is not None:
+            return existing
+        cred = credentials.Certificate(settings.get_mobile_service_account_dict())
+        try:
+            return firebase_admin.initialize_app(cred, name=_MOBILE_APP)
+        except ValueError:
+            existing = firebase_admin._apps.get(_MOBILE_APP)
+            if existing is None:
+                raise
+            return existing
 
 
 def get_mobile_auth():

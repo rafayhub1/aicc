@@ -37,10 +37,11 @@ async def lifespan(app: FastAPI):
     """Load handbook embeddings when the process starts, then shut down cleanly.
 
     The free Render instance has 512 MB. Loading the embedding model there
-    gets the process killed, and Render then answers 502. Set
-    DISABLE_EMBEDDINGS=1 on that host. Chat falls back to word search.
+    gets the process killed, and Render then answers 502. Render sets
+    RENDER=true, so the model stays off on that host. Chat uses word search.
     """
     disabled = os.getenv("DISABLE_EMBEDDINGS", "").strip().lower() in {"1", "true", "yes"}
+    disabled = disabled or os.getenv("RENDER", "").strip().lower() == "true"
     if disabled:
         log.info("Handbook embeddings are disabled. Word search will be used.")
     else:
