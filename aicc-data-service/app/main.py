@@ -5,14 +5,15 @@ in the background, and serves the static admin site at /admin.
 """
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.routers import (
@@ -33,14 +34,23 @@ log = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load handbook embeddings when the process starts, then shut down cleanly."""
-    try:
-        from app.embeddings import warm_handbook
-        from app.handbook import HANDBOOK_PATH, load_entries
+    """Load handbook embeddings when the process starts, then shut down cleanly.
 
-        warm_handbook(list(load_entries()), HANDBOOK_PATH.stat().st_mtime_ns)
-    except Exception:
-        log.exception("Handbook embeddings were not started.")
+    The free Render instance has 512 MB. Loading the embedding model there
+    gets the process killed, and Render then answers 502. Set
+    DISABLE_EMBEDDINGS=1 on that host. Chat falls back to word search.
+    """
+    disabled = os.getenv("DISABLE_EMBEDDINGS", "").strip().lower() in {"1", "true", "yes"}
+    if disabled:
+        log.info("Handbook embeddings are disabled. Word search will be used.")
+    else:
+        try:
+            from app.embeddings import warm_handbook
+            from app.handbook import HANDBOOK_PATH, load_entries
+
+            warm_handbook(list(load_entries()), HANDBOOK_PATH.stat().st_mtime_ns)
+        except Exception:
+            log.exception("Handbook embeddings were not started.")
     yield
 
 
@@ -58,9 +68,11 @@ app.include_router(places.router, prefix="/api")
 app.include_router(docs_pages.router)
 
 
-@app.get("/")
-def root():
-    """Send the browser to the admin UI."""
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+def root(request: Request):
+    """Send browsers to the admin UI. Render's probe uses HEAD and needs 200."""
+    if request.method == "HEAD":
+        return Response(status_code=200)
     return RedirectResponse(url="/admin")
 
 

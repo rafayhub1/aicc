@@ -8,3 +8,5 @@ services:
     envVars:
       - key: GOOGLE_SERVICE_ACCOUNT_JSON
         sync: false
+      - key: DISABLE_EMBEDDINGS
+        value: "1"
