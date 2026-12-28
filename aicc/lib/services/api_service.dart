@@ -42,10 +42,11 @@ class ApiService {
   final Future<String?> Function()? tokenProvider;
 
   String get baseUrl {
-    final saved = _prefs.getString(kApiBaseUrlPrefsKey);
-    final raw = (saved == null || saved.trim().isEmpty)
+    final saved = _prefs.getString(kApiBaseUrlPrefsKey)?.trim();
+    final retired = saved == kRetiredApiBaseUrl;
+    final raw = (saved == null || saved.isEmpty || retired)
         ? kDefaultApiBaseUrl
-        : saved.trim();
+        : saved;
     return raw.replaceAll(RegExp(r'/+$'), '');
   }
 

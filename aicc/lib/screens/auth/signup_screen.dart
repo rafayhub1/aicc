@@ -148,7 +148,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Use a real record, such as FA26-BSCS-001 (Ayesha Malik), FA26-BBA-001 (Ayesha Sheikh), or FA26-BSPSY-001 (Ayesha Khan).',
+                      'Your email is the registration number in lowercase plus @lgu.edu.pk, for example fa26-bscs-001@lgu.edu.pk. You choose the password here.',
                       style: AppTextStyles.muted.copyWith(fontSize: 12),
                     ),
                     const SizedBox(height: AppSpacing.md),

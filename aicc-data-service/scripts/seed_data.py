@@ -1,5 +1,5 @@
 """
-Idempotent seed: 72 students (3 per cohort × 24 cohorts) with courses,
+Idempotent seed: 960 students (40 per cohort × 24 cohorts) with courses,
 notifications, and documents. Safe to re-run (deterministic document IDs).
 """
 
@@ -26,6 +26,7 @@ from app.academics import (
     INTAKE_BY_SEMESTER,
     all_cohorts,
     courses_for_department_semester,
+    university_email,
 )
 from app.firebase import get_db
 
@@ -107,7 +108,7 @@ def build_student_plans() -> list[dict]:
         section = cohort["section"]
         intake = INTAKE_BY_SEMESTER[semester]
 
-        for slot in range(1, 4):
+        for slot in range(1, 41):
             reg_counter[(department, semester)] += 1
             num = reg_counter[(department, semester)]
             registration = f"{intake}-{department}-{num:03d}"
@@ -122,6 +123,7 @@ def build_student_plans() -> list[dict]:
                     "semester": semester,
                     "section": section,
                     "cgpaOverall": stable_float(registration, 2.35, 3.95),
+                    "email": university_email(registration),
                 }
             )
 
@@ -218,6 +220,7 @@ def commit_batches(db, operations: list[tuple]) -> int:
 
         if count_in_batch >= BATCH_LIMIT:
             batch.commit()
+            print(f"Committed {committed} writes...")
             batch = db.batch()
             count_in_batch = 0
 

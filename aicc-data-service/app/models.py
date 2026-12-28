@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.academics import DEPARTMENT_CODES, SECTIONS
+from app.academics import DEPARTMENT_CODES, SECTIONS, university_email
 
 DepartmentCode = Literal[DEPARTMENT_CODES[0], DEPARTMENT_CODES[1], DEPARTMENT_CODES[2]]
 Section = Literal["A", "B"]
@@ -17,6 +17,7 @@ class StudentIn(BaseModel):
     semester: int = Field(ge=1, le=4)
     section: Section
     cgpaOverall: float = Field(ge=0.0, le=4.0)
+    email: str | None = None
 
     @model_validator(mode="after")
     def registration_matches_department(self):
@@ -32,6 +33,7 @@ class StudentIn(BaseModel):
             )
         if self.section not in SECTIONS:
             raise ValueError(f"section must be one of {SECTIONS}")
+        self.email = university_email(self.registrationNumber)
         return self
 
 

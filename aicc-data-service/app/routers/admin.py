@@ -3,6 +3,7 @@
 Calls expect an Authorization header checked by require_admin.
 """
 
+import re
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -11,7 +12,7 @@ from google.cloud import firestore
 from pydantic import BaseModel, Field
 
 from app import push
-from app.academics import DEPARTMENT_CODES, SECTIONS
+from app.academics import DEPARTMENT_CODES, SECTIONS, university_email
 from app.config import settings
 from app.firebase import get_db, get_mobile_app, get_mobile_db
 from app.firestore_helpers import delete_subcollections, student_exists
@@ -20,7 +21,8 @@ from app.serializers import doc_to_dict
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-ACCOUNT_DOMAIN = "aicc-demo.local"
+ADMIN_DOMAIN = "aicc-demo.local"
+_REGISTRATION = re.compile(r"^[a-z]{2}\d{2}-[a-z]+-\d{3}$")
 
 
 class PasswordIn(BaseModel):
@@ -47,9 +49,33 @@ def _mobile_unavailable(exc: Exception) -> HTTPException:
 
 def _account_email(identifier: str) -> str:
     local = identifier.strip().lower()
-    if not local or "@" in local or " " in local:
+    if not local or " " in local:
         raise HTTPException(status_code=400, detail="Invalid account name")
-    return f"{local}@{ACCOUNT_DOMAIN}"
+    if "@" in local:
+        return local
+    if _REGISTRATION.match(local):
+        return university_email(local)
+    return f"{local}@{ADMIN_DOMAIN}"
+
+
+def _legacy_student_email(identifier: str) -> str | None:
+    local = identifier.strip().lower().split("@", 1)[0]
+    if not _REGISTRATION.match(local):
+        return None
+    legacy = f"{local}@aicc-demo.local"
+    if legacy == university_email(local):
+        return None
+    return legacy
+
+
+def _find_user(identifier: str):
+    user = _lookup_user(_account_email(identifier))
+    if user is not None:
+        return user
+    legacy = _legacy_student_email(identifier)
+    if legacy is None:
+        return None
+    return _lookup_user(legacy)
 
 
 def _iso_ms(millis: int | None) -> str | None:
@@ -96,7 +122,7 @@ def _lookup_user(email: str):
 
 
 def _account_payload(identifier: str) -> dict:
-    user = _lookup_user(_account_email(identifier))
+    user = _find_user(identifier)
     if user is None:
         return {"exists": False, "uid": None, "created": None, "lastSignIn": None}
     meta = user.user_metadata
@@ -121,8 +147,7 @@ def _delete_matching(db, collection: str, uid: str) -> None:
 
 
 def _delete_mobile_account(identifier: str) -> bool:
-    email = _account_email(identifier)
-    user = _lookup_user(email)
+    user = _find_user(identifier)
     if user is None:
         return False
     app = get_mobile_app()
@@ -178,7 +203,7 @@ def set_password(
     body: PasswordIn,
     _admin: dict = Depends(require_admin),
 ):
-    user = _lookup_user(_account_email(identifier))
+    user = _find_user(identifier)
     if user is None:
         raise HTTPException(status_code=404, detail="This student has no app account yet")
     auth.update_user(user.uid, password=body.password, app=get_mobile_app())

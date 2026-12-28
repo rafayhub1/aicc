@@ -40,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
     final prefs = context.read<SharedPreferences>();
     if (prefs.getBool(kSignupSuccessPrefsKey) == true) {
-      _notice = 'Account created. Log in with your registration number.';
+      _notice = 'Account created. Log in with your registration number or university email.';
       prefs.remove(kSignupSuccessPrefsKey);
     }
   }
@@ -59,7 +59,10 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     final raw = _regController.text.trim();
-    final registration = registrationPattern.hasMatch(raw) ? raw.toUpperCase() : raw;
+    final isEmail = raw.contains('@');
+    final registration = isEmail
+        ? raw.toLowerCase()
+        : (registrationPattern.hasMatch(raw) ? raw.toUpperCase() : raw);
     _regController.value = TextEditingValue(
       text: registration,
       selection: TextSelection.collapsed(offset: registration.length),
@@ -73,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
         bootstrap: api.bootstrapAdmin,
       );
-      if (!registrationPattern.hasMatch(registration) && !await auth.isAdmin(user)) {
+      if (!isEmail && !registrationPattern.hasMatch(registration) && !await auth.isAdmin(user)) {
         await api.bootstrapAdmin();
         await user.getIdToken(true);
       }
@@ -186,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const BrandHeader(
               title: 'Welcome back',
-              subtitle: 'Sign in with the registration number on your university record.',
+              subtitle: 'Sign in with your registration number or your university email.',
             ),
             const SizedBox(height: AppSpacing.lg),
             AppCard(
@@ -205,11 +208,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     AppTextField(
                       controller: _regController,
-                      label: 'Registration number',
-                      hint: 'FA26-BSCS-001',
+                      label: 'Registration number or email',
+                      hint: 'FA26-BSCS-001 or fa26-bscs-001@lgu.edu.pk',
                       prefixIcon: Icons.badge_outlined,
                       textInputAction: TextInputAction.next,
-                      keyboardType: TextInputType.visiblePassword,
+                      keyboardType: TextInputType.emailAddress,
                       validator: (value) => validateLoginIdentifier(value ?? ''),
                     ),
                     const SizedBox(height: AppSpacing.md),

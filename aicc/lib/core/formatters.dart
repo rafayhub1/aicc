@@ -56,20 +56,42 @@ String chatTitleFrom(String text) {
   return '${clean.substring(0, 42).trim()}…';
 }
 
-String internalEmailFor(String registrationNumber) {
-  return '${registrationNumber.trim().toLowerCase()}@aicc-demo.local';
-}
+const studentEmailDomain = 'lgu.edu.pk';
+const adminEmailDomain = 'aicc-demo.local';
 
 final registrationPattern = RegExp(r'^[A-Za-z]{2}\d{2}-[A-Za-z]+-\d{3}$');
 final usernamePattern = RegExp(r'^[A-Za-z][A-Za-z0-9_]{2,}$');
+final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+String studentEmailFor(String registrationNumber) {
+  return '${registrationNumber.trim().toLowerCase()}@$studentEmailDomain';
+}
+
+/// Firebase sign-in address. A registration number becomes the university
+/// email, a typed email is used as-is, and an admin username stays on the
+/// private admin domain.
+String internalEmailFor(String identifier) {
+  final trimmed = identifier.trim();
+  if (trimmed.contains('@')) return trimmed.toLowerCase();
+  if (registrationPattern.hasMatch(trimmed)) return studentEmailFor(trimmed);
+  return '${trimmed.toLowerCase()}@$adminEmailDomain';
+}
+
+String? legacyStudentEmail(String identifier) {
+  final trimmed = identifier.trim();
+  if (trimmed.contains('@') || !registrationPattern.hasMatch(trimmed)) return null;
+  return '${trimmed.toLowerCase()}@$adminEmailDomain';
+}
 
 String? validateLoginIdentifier(String value) {
   final trimmed = value.trim();
-  if (trimmed.isEmpty) return 'Enter your registration number';
-  if (registrationPattern.hasMatch(trimmed) || usernamePattern.hasMatch(trimmed)) {
+  if (trimmed.isEmpty) return 'Enter your registration number or email';
+  if (registrationPattern.hasMatch(trimmed) ||
+      usernamePattern.hasMatch(trimmed) ||
+      emailPattern.hasMatch(trimmed)) {
     return null;
   }
-  return 'Use the format FA26-BSCS-001';
+  return 'Use FA26-BSCS-001 or fa26-bscs-001@lgu.edu.pk';
 }
 
 String? validateStudentRegistration(String value, String department) {

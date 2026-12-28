@@ -132,6 +132,7 @@ class _ProfileTab extends StatelessWidget {
             children: [
               _row(context, 'Name', student.name),
               _row(context, 'Registration', student.registrationNumber),
+              _row(context, 'Email', studentEmailFor(student.registrationNumber)),
               _row(context, 'Department', departmentLabel(student.department)),
               _row(context, 'Semester', '${student.semester}'),
               _row(context, 'Section', student.section),

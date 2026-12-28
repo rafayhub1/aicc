@@ -17,6 +17,14 @@ DEPARTMENT_CODES: tuple[str, ...] = tuple(d["code"] for d in DEPARTMENTS)
 SEMESTERS: list[int] = [1, 2, 3, 4]
 SECTIONS: list[str] = ["A", "B"]
 
+STUDENT_EMAIL_DOMAIN = "lgu.edu.pk"
+
+
+def university_email(registration_number: str) -> str:
+    """Official login email: fa26-bscs-001@lgu.edu.pk."""
+    return f"{registration_number.strip().lower()}@{STUDENT_EMAIL_DOMAIN}"
+
+
 INTAKE_BY_SEMESTER: dict[int, str] = {
     1: "FA26",
     2: "SP26",

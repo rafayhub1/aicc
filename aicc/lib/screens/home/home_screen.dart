@@ -296,6 +296,11 @@ class _WelcomeCard extends StatelessWidget {
             student.registrationNumber,
             style: AppTextStyles.muted.copyWith(color: Colors.white.withValues(alpha: 0.9)),
           ),
+          const SizedBox(height: 2),
+          Text(
+            studentEmailFor(student.registrationNumber),
+            style: AppTextStyles.muted.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+          ),
         ],
       ),
     );

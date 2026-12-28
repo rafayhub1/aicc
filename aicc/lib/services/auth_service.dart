@@ -42,7 +42,8 @@ class AuthService {
     try {
       return await _signIn(registrationNumber, password);
     } on FirebaseAuthException catch (error) {
-      final username = !registrationPattern.hasMatch(registrationNumber.trim());
+      final trimmed = registrationNumber.trim();
+      final username = !trimmed.contains('@') && !registrationPattern.hasMatch(trimmed);
       final missing = error.code == 'user-not-found' ||
           error.code == 'invalid-credential' ||
           error.code == 'wrong-password' ||
@@ -60,9 +61,25 @@ class AuthService {
     return result.claims?['admin'] == true;
   }
 
-  Future<User> _signIn(String registrationNumber, String password) async {
+  Future<User> _signIn(String identifier, String password) async {
+    try {
+      return await _signInWithEmail(internalEmailFor(identifier), password);
+    } on FirebaseAuthException catch (error) {
+      final legacy = legacyStudentEmail(identifier);
+      final missing = error.code == 'user-not-found' ||
+          error.code == 'invalid-credential' ||
+          error.code == 'wrong-password' ||
+          error.code == 'invalid-login-credentials';
+      if (legacy != null && missing) {
+        return _signInWithEmail(legacy, password);
+      }
+      rethrow;
+    }
+  }
+
+  Future<User> _signInWithEmail(String email, String password) async {
     final credential = await _auth.signInWithEmailAndPassword(
-      email: internalEmailFor(registrationNumber),
+      email: email,
       password: password,
     );
     final user = credential.user;
@@ -78,7 +95,8 @@ class AuthService {
   Future<void> signOut() => _auth.signOut();
 }
 
-const String kLoginErrorMessage = 'Registration number or password is incorrect.';
+const String kLoginErrorMessage =
+    'Registration number, email, or password is incorrect.';
 
 String authErrorMessage(FirebaseAuthException error, {required bool signup}) {
   if (signup && error.code == 'email-already-in-use') {

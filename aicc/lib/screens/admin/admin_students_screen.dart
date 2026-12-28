@@ -76,7 +76,8 @@ class _AdminStudentsScreenState extends State<AdminStudentsScreen> {
       if (_section.isNotEmpty && student.section != _section) return false;
       if (query.isEmpty) return true;
       return student.name.toLowerCase().contains(query) ||
-          student.registrationNumber.toLowerCase().contains(query);
+          student.registrationNumber.toLowerCase().contains(query) ||
+          studentEmailFor(student.registrationNumber).contains(query);
     }).toList();
   }
 
