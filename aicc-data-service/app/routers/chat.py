@@ -10,9 +10,8 @@ from typing import Literal
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from app.groq_client import GroqError, answer_question, transcribe_audio
-from app.handbook import plan_reply
-from app.knowledge import linked_place_ids
+from app.groq_client import GroqError, transcribe_audio
+from app.conversation import respond
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -60,14 +59,5 @@ async def transcribe_speech_to_text(file: UploadFile = File(...)):
 @router.post("", response_model=ChatAnswer)
 def answer_campus_question(body: ChatAsk):
     """Answer a campus question and attach any matching place ids."""
-    try:
-        text = answer_question(body.message, [turn.model_dump() for turn in body.history])
-    except GroqError as error:
-        raise HTTPException(status_code=groq_failure_status(error), detail=error.message) from error
-    place_ids: list[str] = []
-    try:
-        plan = plan_reply(body.message)
-        place_ids = linked_place_ids(body.message, plan.get("entries") or [])
-    except Exception:
-        place_ids = linked_place_ids(body.message, [])
+    text, place_ids = respond(body.message, [turn.model_dump() for turn in body.history])
     return ChatAnswer(text=text, place_ids=place_ids)

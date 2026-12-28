@@ -1,4 +1,4 @@
-"""Calls Groq for handbook answers and speech-to-text. The model may only use the handbook text this module sends."""
+"""Speech-to-text via Groq. Text answers run locally on the AICC server."""
 
 import json
 import re
@@ -7,7 +7,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from app.config import settings
-from app.handbook import clarification_text, detect_language, plan_reply, speak_entries
+from app.handbook import detect_language, speak_entries
+from app.conversation import respond
 
 SYSTEM_INSTRUCTION = """You are AICC, the LGU campus assistant.
 Answer the student's question from the handbook entries below. Use 2 to 4 short sentences.
@@ -114,11 +115,7 @@ def choose_reply(message: str, model_text: str, chunks: list[dict]) -> str:
 
 
 def answer_question(message: str, history: list[dict]) -> str:
-    del history
-    plan = plan_reply(message)
-    if plan["kind"] == "clarify":
-        return clarification_text(message, plan["entries"])
-    return speak_entries(plan["entries"], detect_language(message))
+    return respond(message, history)[0]
 
 
 def transcribe_audio(filename: str, audio: bytes, content_type: str) -> str:

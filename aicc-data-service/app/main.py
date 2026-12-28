@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="AICC Dummy Data Service", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="AICC Dummy Data Service", version="0.5.0", lifespan=lifespan)
 
 app.include_router(admin.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
@@ -80,7 +80,7 @@ def root(request: Request):
 @app.get("/health")
 def health():
     """Liveness check used by the app and by hosting health probes."""
-    return {"status": "ok"}
+    return {"status": "ok", "version": app.version}
 
 
 app.mount("/admin", StaticFiles(directory="static", html=True), name="admin")

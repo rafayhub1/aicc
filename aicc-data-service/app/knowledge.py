@@ -1,13 +1,15 @@
 """Campus policies the assistant is allowed to use. Keep these aligned with
 aicc/lib/chat/knowledge_base.dart so offline answers match the assistant."""
 
+import re
+
 POLICIES = (
     "You need at least 80% attendance in a course to sit its final exam. The dashboard shows the average for the current semester, and the assistant can break it down course by course.",
     "CGPA is the average of grade points across completed courses, on a 4.0 scale. AICC shows the overall CGPA stored in the university record. It is not recalculated inside the app.",
     "Fee challans are issued each semester. The student can open a challan from Notifications or ask for their fee challan. They should pay it before the date printed on the challan to avoid a late fine.",
     "A roll number slip is issued when the exam office marks it ready. The student needs it to enter the exam hall. The assistant can open it when the document status is ready.",
-    "The central library is open Monday to Thursday, 8:30 AM to 8:00 PM, and Friday, 8:30 AM to 5:00 PM. It is closed on Saturday and Sunday.",
-    "A course can be withdrawn before the deadline on the academic calendar, usually the end of the fourth teaching week. After that, the course stays on the transcript.",
+    "The handbook says the library follows university timings Monday to Sunday. Check with the library for exact hours.",
+    "For a course withdrawal, ask your HOD for permission, normally within 4 to 6 weeks of classes starting. You receive a W grade.",
     "Each teacher has consultation hours on their profile in Teacher Tracking. Students should go during those hours, or ask where a teacher is right now.",
     "Students must bring a student card and roll number slip to every exam. Phones stay outside the hall. Unfair means can lead to an F grade in that course.",
     "Students must carry a student ID on campus. A lost card is replaced at the Admin Block student desk, and a fee challan is issued for the replacement.",
@@ -44,6 +46,6 @@ def linked_place_ids(message: str, entries: list[dict]) -> list[str]:
     for entry in entries:
         add(str(entry.get("place_id") or ""))
     text = message.lower()
-    if any(word in text for word in ("eat", "lunch", "hungry", "canteen", "cafe", "food")):
+    if re.search(r"\b(eat|lunch|hungry|canteen|cafe|food)\b", text):
         add("cafe")
     return found
