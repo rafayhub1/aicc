@@ -6,8 +6,8 @@ import '../models/chat_session.dart';
 
 class ChatRepository {
   ChatRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
@@ -36,6 +36,9 @@ class ChatRepository {
   }
 
   Future<void> addMessage(ChatMessage message) {
+    if (message.userId != _uid) {
+      throw StateError('The signed-in account changed.');
+    }
     return _messages.add(message.toMap());
   }
 
@@ -67,19 +70,22 @@ class ChatRepository {
   Future<void> _deleteMessages(String sessionId) async {
     final docs = await _messageDocs(sessionId);
     if (docs.isEmpty) return;
-    final batch = _firestore.batch();
-    for (final doc in docs) {
-      batch.delete(doc.reference);
+    for (var start = 0; start < docs.length; start += 400) {
+      final batch = _firestore.batch();
+      for (final doc in docs.skip(start).take(400)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
     }
-    await batch.commit();
   }
 
   Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _messageDocs(
     String sessionId,
   ) async {
-    final snapshot = await _messages.where('user_id', isEqualTo: _uid).get();
-    return snapshot.docs
-        .where((doc) => doc.data()['session_id'] == sessionId)
-        .toList();
+    final snapshot = await _messages
+        .where('user_id', isEqualTo: _uid)
+        .where('session_id', isEqualTo: sessionId)
+        .get();
+    return snapshot.docs;
   }
 }

@@ -1,3 +1,4 @@
+import 'package:aicc/features/navigation_mode/domain/campus_atlas.dart';
 import 'package:aicc/core/theme.dart';
 import 'package:aicc/features/navigation_mode/domain/sheet_map.dart';
 import 'package:aicc/features/navigation_mode/presentation/navigation_mode_screen.dart';
@@ -16,6 +17,80 @@ void main() {
     expect(route!.length, 1225.75);
     expect(route.points.first.x, closeTo(983.73, 0.01));
     expect(route.points.last.y, closeTo(1582.19, 0.01));
+  });
+
+  test(
+    'every mapped stop is reachable and stairs align across levels',
+    () async {
+      final atlas = CampusAtlas(await GroundSheet.load());
+      expect(atlas.levels.length, atlas.nodes.length);
+      for (final node in atlas.nodes) {
+        if (node.id == 'gf_gate_02') continue;
+        final route = atlas.route('gf_gate_02', node.id);
+        expect(route, isNotNull, reason: node.id);
+        if (atlas.levels[node.id] != 0) {
+          expect(route!.legs.length, 2);
+          expect(
+            route.legs.first.to.id.split('_').last,
+            route.legs.last.from.id.split('_').last,
+          );
+        }
+      }
+      expect(atlas.route('f1_computer', 'f2_computer', stepFree: true), isNull);
+      expect(
+        atlas.route('f2_computer', 'gf_gate_02')!.length,
+        closeTo(atlas.route('gf_gate_02', 'f2_computer')!.length, .01),
+      );
+    },
+  );
+
+  test(
+    'Block B follows the east passage and crosses only at the ends',
+    () async {
+      final ground = await GroundSheet.load();
+      final east = ground.shortest('gf_classroom_10', 'gf_classroom_19')!;
+      expect(east.points.every((p) => p.x > 1490), isTrue);
+      expect(east.length, lessThan(320));
+      final across = ground.shortest('gf_classroom_14', 'gf_classroom_15')!;
+      expect(across.points.any((p) => p.y < 1100 || p.y > 1500), isTrue);
+      expect(across.length, greaterThan(450));
+    },
+  );
+
+  testWidgets('phone opens a lab, routes from Gate 3 and reverses floors', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 720);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        home: const NavigationModeScreen(destinationId: 'f2_computer'),
+      ),
+    );
+    for (var i = 0; i < 16; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 180)),
+      );
+      await tester.pump();
+      if (find.byKey(const Key('nav-map')).evaluate().isNotEmpty) break;
+    }
+    expect(find.textContaining('Senior computer lab'), findsWidgets);
+    await tester.tap(find.byKey(const Key('nav-from')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('nav-place-search')), 'Gate 3');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('place-gf_gate_02')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Via '), findsOneWidget);
+    await tester.tap(find.byTooltip('Reverse route'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav-directions')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-directions')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('stairs down'), findsWidgets);
   });
 
   testWidgets('Navigation Mode switches between 2D and 2.5D', (tester) async {

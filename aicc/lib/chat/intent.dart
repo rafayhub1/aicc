@@ -31,7 +31,10 @@ const suggestedQuestions = [
   'What is the attendance policy?',
 ];
 
-ClassifiedIntent classifyIntent(String raw, {List<CampusPlace> places = const []}) {
+ClassifiedIntent classifyIntent(
+  String raw, {
+  List<CampusPlace> places = const [],
+}) {
   final text = raw.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   if (text.isEmpty) {
     return const ClassifiedIntent(ChatIntentKind.unknown);
@@ -41,7 +44,12 @@ ClassifiedIntent classifyIntent(String raw, {List<CampusPlace> places = const []
     return const ClassifiedIntent(ChatIntentKind.greeting);
   }
 
-  if (_containsAny(text, ['fee challan', 'challan', 'fee voucher', 'my fee'])) {
+  if (_containsAny(text, [
+    'fee challan',
+    'challan',
+    'fee voucher',
+    'show my fee',
+  ])) {
     return const ClassifiedIntent(ChatIntentKind.feeChallan);
   }
   if (_containsAny(text, [
@@ -69,7 +77,7 @@ ClassifiedIntent classifyIntent(String raw, {List<CampusPlace> places = const []
   final faq = matchKnowledge(text);
   if (faq != null) return ClassifiedIntent(ChatIntentKind.faq, faqAnswer: faq);
 
-  if (_isAcademics(text)) {
+  if (_isAcademics(text) && !_isPolicy(text)) {
     return const ClassifiedIntent(ChatIntentKind.academics);
   }
 
@@ -119,8 +127,6 @@ bool _isPolicy(String text) {
     'rule',
     'required',
     'minimum',
-    'how is',
-    'how are',
     'calculated',
     'deadline',
   ]);
@@ -132,7 +138,7 @@ bool _isFaculty(String text) {
     'faculty',
     'professor',
     'instructor',
-    'sir',
+    'sir ',
     'madam',
     'dr ',
     'dr.',

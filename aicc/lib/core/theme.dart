@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'transitions.dart';
 
@@ -33,11 +32,7 @@ class AppRadius {
 
 class AppShadows {
   static const card = [
-    BoxShadow(
-      color: Color(0x140B3D66),
-      blurRadius: 18,
-      offset: Offset(0, 8),
-    ),
+    BoxShadow(color: Color(0x140B3D66), blurRadius: 18, offset: Offset(0, 8)),
   ];
 }
 
@@ -118,50 +113,48 @@ class AppPalette extends ThemeExtension<AppPalette> {
 }
 
 extension AppThemeContext on BuildContext {
-  AppPalette get palette => Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
+  AppPalette get palette =>
+      Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
 }
 
 class AppTextStyles {
-  static TextStyle get display => GoogleFonts.inter(
-        fontSize: 32,
-        fontWeight: FontWeight.w800,
-        height: 1.15,
-        color: AppColors.ink,
-      );
+  static TextStyle get display => const TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.w800,
+    height: 1.15,
+    color: AppColors.ink,
+  );
 
-  static TextStyle get title => GoogleFonts.inter(
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        height: 1.2,
-        color: AppColors.primary,
-      );
+  static TextStyle get title => const TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+    color: AppColors.primary,
+  );
 
-  static TextStyle get body => GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
-        color: AppColors.ink,
-      );
+  static TextStyle get body => const TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+    color: AppColors.ink,
+  );
 
-  static TextStyle get muted => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w400,
-        height: 1.4,
-        color: AppColors.muted,
-      );
+  static TextStyle get muted => const TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+    color: AppColors.muted,
+  );
 
-  static TextStyle get label => GoogleFonts.inter(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-        color: AppColors.ink,
-      );
+  static TextStyle get label => const TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    color: AppColors.ink,
+  );
 
-  static TextStyle get button => GoogleFonts.inter(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        height: 1.2,
-      );
+  static TextStyle get button =>
+      const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.2);
 }
 
 ThemeData buildAppTheme() => buildLightTheme();
@@ -194,17 +187,19 @@ ThemeData _buildTheme(Brightness brightness) {
   );
 
   final text = base.textTheme
-      .apply(
-        fontFamily: GoogleFonts.inter().fontFamily,
-        bodyColor: palette.ink,
-        displayColor: palette.ink,
-      )
+      .apply(bodyColor: palette.ink, displayColor: palette.ink)
       .copyWith(
         displaySmall: AppTextStyles.display.copyWith(color: palette.ink),
         headlineMedium: AppTextStyles.title.copyWith(color: primary),
-        titleLarge: AppTextStyles.title.copyWith(fontSize: 20, color: palette.ink),
+        titleLarge: AppTextStyles.title.copyWith(
+          fontSize: 20,
+          color: palette.ink,
+        ),
         bodyLarge: AppTextStyles.body.copyWith(color: palette.ink),
-        bodyMedium: AppTextStyles.body.copyWith(fontSize: 15, color: palette.ink),
+        bodyMedium: AppTextStyles.body.copyWith(
+          fontSize: 15,
+          color: palette.ink,
+        ),
         bodySmall: AppTextStyles.muted.copyWith(color: palette.muted),
         labelLarge: AppTextStyles.button.copyWith(color: AppColors.primary),
       );
@@ -236,7 +231,9 @@ ThemeData _buildTheme(Brightness brightness) {
     cardTheme: CardThemeData(
       color: palette.card,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: palette.background,
@@ -245,7 +242,9 @@ ThemeData _buildTheme(Brightness brightness) {
       labelStyle: AppTextStyles.label.copyWith(color: palette.ink),
       secondaryLabelStyle: AppTextStyles.label.copyWith(color: Colors.white),
       side: BorderSide(color: palette.line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: palette.card,
@@ -259,7 +258,10 @@ ThemeData _buildTheme(Brightness brightness) {
       textColor: palette.ink,
       minVerticalPadding: AppSpacing.sm,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      titleTextStyle: AppTextStyles.label.copyWith(fontSize: 16, color: palette.ink),
+      titleTextStyle: AppTextStyles.label.copyWith(
+        fontSize: 16,
+        color: palette.ink,
+      ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -292,23 +294,27 @@ ThemeData _buildTheme(Brightness brightness) {
         textStyle: AppTextStyles.button.copyWith(fontSize: 15),
       ),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: primary,
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: primary),
     dialogTheme: DialogThemeData(
       backgroundColor: palette.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
-      titleTextStyle: AppTextStyles.title.copyWith(fontSize: 20, color: palette.ink),
-      contentTextStyle: AppTextStyles.body.copyWith(fontSize: 15, color: palette.ink),
+      titleTextStyle: AppTextStyles.title.copyWith(
+        fontSize: 20,
+        color: palette.ink,
+      ),
+      contentTextStyle: AppTextStyles.body.copyWith(
+        fontSize: 15,
+        color: palette.ink,
+      ),
     ),
     iconTheme: IconThemeData(color: primary, size: 22),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: dark ? palette.line : AppColors.ink,
-      contentTextStyle: GoogleFonts.inter(color: Colors.white),
+      contentTextStyle: const TextStyle(color: Colors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.control),
       ),
@@ -325,7 +331,9 @@ ThemeData _buildTheme(Brightness brightness) {
       suffixIconColor: AppColors.muted,
       hintStyle: AppTextStyles.muted,
       labelStyle: AppTextStyles.muted,
-      floatingLabelStyle: AppTextStyles.label.copyWith(color: AppColors.primary),
+      floatingLabelStyle: AppTextStyles.label.copyWith(
+        color: AppColors.primary,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.control),
         borderSide: BorderSide(color: palette.line),

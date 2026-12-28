@@ -15,7 +15,13 @@ const knowledgeBase = <KnowledgeEntry>[
     'CGPA is the average of your grade points across completed courses, on a 4.0 scale. AICC shows the overall CGPA stored in your university record. It is not recalculated inside the app.',
   ),
   KnowledgeEntry(
-    ['fee deadline', 'pay fee', 'fee payment', 'challan due', 'when is the fee'],
+    [
+      'fee deadline',
+      'pay fee',
+      'fee payment',
+      'challan due',
+      'when is the fee',
+    ],
     'Fee challans are issued each semester. Open the challan from Notifications or ask me for your fee challan. Pay it before the date printed on the challan to avoid a late fine.',
   ),
   KnowledgeEntry(
@@ -24,10 +30,15 @@ const knowledgeBase = <KnowledgeEntry>[
   ),
   KnowledgeEntry(
     ['library hours', 'library timing', 'library open'],
-    'The central library is open Monday to Thursday, 8:30 AM to 8:00 PM, and Friday, 8:30 AM to 5:00 PM. It is closed on Saturday and Sunday.',
+    'The handbook says the library follows university timings Monday to Sunday. Check with the library for exact hours.',
   ),
   KnowledgeEntry(
-    ['withdraw', 'drop a course', 'course withdrawal'],
+    [
+      'withdraw a course',
+      'drop a course',
+      'course withdrawal',
+      'withdraw from a course',
+    ],
     'A course can be withdrawn before the deadline on the academic calendar, usually the end of the fourth teaching week. After that, the course stays on your transcript.',
   ),
   KnowledgeEntry(
@@ -40,7 +51,7 @@ const knowledgeBase = <KnowledgeEntry>[
   ),
   KnowledgeEntry(
     ['student id', 'id card', 'lost card'],
-    'Carry your student ID on campus. If it is lost, request a replacement from the Admin Block student desk. A fee challan is issued for the replacement.',
+    'Carry your student ID on campus. Check the replacement process with the student desk.',
   ),
   KnowledgeEntry(
     ['hostel', 'accommodation', 'dorm'],

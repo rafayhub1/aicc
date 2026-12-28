@@ -3,6 +3,20 @@ import 'package:aicc/features/navigation_mode/domain/sheet_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('doors midway on the same corridor never detour to the ends', () {
+    final sheet = _corridor();
+    addEntry(sheet, 'start', 30, 4);
+    addEntry(sheet, 'dest', 60, 8);
+    final floor = GroundSheet.parse(sheet);
+    for (final route in [
+      floor.shortest('start', 'dest')!,
+      floor.shortest('dest', 'start')!,
+    ]) {
+      expect(route.length, closeTo(42, 0.001));
+      expect(route.points.every((p) => p.x >= 30 && p.x <= 60), isTrue);
+    }
+  });
+
   test('a route without doors still ends at the room', () {
     final route = GroundSheet.parse(_corridor()).shortest('start', 'dest');
     expect(route, isNotNull);

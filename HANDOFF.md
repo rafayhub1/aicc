@@ -1,0 +1,65 @@
+# AICC · January FYP handoff
+
+**Target demonstration** — 5 January 2027 · **Budget** — PKR 0 · **Android demo** — 1.1.0+2
+
+The Flutter client uses [our Render service](https://aicc-data-service.onrender.com/health) and Firebase. The service is a university data simulator. LGU has supplied no live API. Use demo records only. The active academic catalog covers four semesters. The independent mobile project stores accounts, chat sessions and messages.
+
+## Start here
+
+Open the [repository](https://github.com/rafayhub1/aicc) on a computer with Git, the Android SDK and Flutter. Start a branch from current main. If using the source archive, extract the entire folder and open it in the editor. Read this file before asking ChatGPT to edit the project. A ChatGPT Plus subscription does not grant access to the GitHub repository, Firebase, Render, or an API.
+
+```powershell
+git clone https://github.com/rafayhub1/aicc.git
+Set-Location aicc
+git switch -c partner/campus-checks
+Set-Location aicc
+flutter pub get
+dart analyze lib test
+flutter test
+flutter run
+```
+
+Local checks used Flutter 3.47.2 and Dart 3.13.2. Run `flutter build apk --release` from the Flutter folder to create `build/app/outputs/flutter-apk/app-release.apk`. The project currently signs Android release builds with a development key. Use this build for the demo. A different computer may sign with a different key. Keep the original installation and local map edits backed up before changing builds.
+
+The default address in `aicc/lib/core/api_config.dart` points to Render. A custom address saved at login takes precedence. A cold start on the free instance can take a while. Open the health link before the demonstration and expect status ok and version 0.5.0. The [admin page](https://aicc-data-service.onrender.com/admin/) requires separate access.
+
+## What to demonstrate
+
+1. In UniBot ask “What is my attendance?”, then “Which is lowest?” and “Make a study plan”. The plan prioritizes attendance. No grades or timetable are inferred.
+2. Say “Set my target to 90%”. Reopen the conversation from History and ask “Which ones are below my goal?” Check that fresh data is used. Start a new chat and verify the default 80% benchmark. A personal target does not change university policy.
+3. Ask “How many classes can I miss?” then provide counts such as “17 out of 20”. The scenario assumes equal class weights. Counts entered here do not modify a record.
+4. Ask “When does the library open?”, “What about Sundays?” and “In Urdu”. The handbook specifies university timings, without exact hours. Try “Can I skip classes and still sit the final?” and choose one of the offered rules by number.
+5. Ask “Take me to the senior computer lab”. Open the route, choose Gate 3, switch between Ground and Second, reverse it and view Directions. Check voice instructions on a phone. Selecting step-free routing must reject floor changes where no accessible link has been verified.
+
+## Where to edit
+
+| Area | Files and behavior |
+| --- | --- |
+| Student assistance | `aicc/lib/chat/academic_assistant.dart` and `chat_engine.dart`. Course data comes from the AICC service. Inference and planning run on the device. The saved assistant message source carries the selected semester and attendance goal. |
+| Memory and UI | `aicc/lib/screens/chat/chat_screen.dart`, `screens/history/chat_history_screen.dart` and `services/chat_repository.dart`. The Firestore query filters by account and session. Chats persist in Firebase, including personal replies. The handbook receives up to three completed handbook exchanges. Use History to delete a chat. |
+| Handbook | `aicc-data-service/app/conversation.py` resolves short follow-ups and numbered choices against known entries. BM25 and a character trigram TF-IDF nearest-neighbor classifier operate on 100 multilingual Q&As. The service reads `aicc-data-service/docs/lgu_aicc_qa_knowledge_base (1).md`. Keep the Flutter docs copy synchronized. No hosted generative text model is enabled. Existing speech transcription still requires the configured Groq key and available quota. |
+| Navigation | `aicc/assets/navigation/nodes.json` contains the corrected B and C passages and entrances. `aicc/lib/features/navigation_mode/domain/sheet_map.dart` splits paths at doors and runs A*. `campus_atlas.dart` defines the upper corridor networks and matching stairs. The upper diagrams are drawn by `presentation/upper_plan.dart`. |
+| Regression checks | `aicc/test/unibot_test.dart`, `aicc/test/navigation_mode/` and `aicc-data-service/tests/test_conversation.py`. |
+
+## Running the service locally
+
+From the repository root, in a fresh PowerShell window with Python installed, run the following. Local validation used Python 3.14.6.
+
+```powershell
+Set-Location aicc-data-service
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DISABLE_EMBEDDINGS='1'
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
+```
+
+The health check, handbook tests and text questions work without a service account. Firebase-backed routes need separately provisioned credentials. Use `.env.example` for variable names only. Never paste private keys, passwords, access tokens or student records into ChatGPT, Git, or the handoff archive. Do not reseed a shared database to run tests. Render deploys the service from main under `aicc-data-service`. Check the deploy commit after merging. Keep the free plan and large embeddings disabled.
+
+## Partner priorities before January 5
+
+- Walk Gate 3 to the library and both computer labs. Check both sides of Block B and the six matching stair cores. Record the floor, start, destination, first incorrect turn and a marked-up sketch. Check that the level and direction are correct in reverse.
+- The architectural sheets 4–6 supplied the geometry. Upper floors cover selected connected wings. Classroom labels are positional. Verify official room numbers, doors, closures, accessible alternatives and any detached wings before extending coverage. Distances approximate horizontal travel. This is a route preview without live indoor positioning. No lift or third floor was assumed.
+- The local admin mapping draft overrides the bundled ground map. Use a clean test device to check the new layout. Preserve custom work before using “Restore original map”, which clears that device’s draft.
+- On two separate test accounts check sign-in, chat resume and deletion, document links, record isolation, microphone permissions and offline behavior. Verify Firestore rules and backend authorization before any real student use. Academic routes are for demo data. Avoid adding private records.
+- For a new ChatGPT session, share this file and the clean source archive. Ask it to run the tests first, then fix one verified issue per commit and document the physical route or conversation used as evidence.

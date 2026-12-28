@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -63,10 +64,7 @@ class SheetEntry {
 }
 
 class SheetLink {
-  const SheetLink({
-    required this.vertex,
-    required this.length,
-  });
+  const SheetLink({required this.vertex, required this.length});
 
   final String vertex;
   final double length;
@@ -176,8 +174,6 @@ class GroundSheet {
       edges.add(
         SheetEdge(a: a, b: b, length: length, points: points, stairs: stairs),
       );
-      _remember(graph, a, b, length, points, stairs);
-      _remember(graph, b, a, length, points.reversed.toList(), stairs);
     }
     final positions = <String, SheetPoint>{};
     final vertexList = pathways['vertices'];
@@ -212,7 +208,9 @@ class GroundSheet {
         final room = item['room'];
         final x = item['sheet_x'];
         final y = item['sheet_y'];
-        if (id is! String || room is! String || x is! num || y is! num) continue;
+        if (id is! String || room is! String || x is! num || y is! num) {
+          continue;
+        }
         final entry = SheetEntry(
           id: id,
           room: room,
@@ -223,6 +221,9 @@ class GroundSheet {
         entriesByRoom.putIfAbsent(room, () => []).add(entry);
       }
     }
+    // Split each corridor at every projected entrance. Two doors sharing a
+    // passage can walk directly between them without visiting an endpoint.
+    _splitAtEntrances(edges, entries, graph, positions, links);
     return GroundSheet._(
       pageWidth: (page[0] as num).toDouble(),
       pageHeight: (page[1] as num).toDouble(),
@@ -257,247 +258,97 @@ class GroundSheet {
     if (fromId == toId) {
       return SheetRoute(length: 0, points: [SheetPoint(from.x, from.y)]);
     }
-    final fromDoors = _entriesByRoom[fromId] ?? const <SheetEntry>[];
-    final toDoors = _entriesByRoom[toId] ?? const <SheetEntry>[];
-    if (fromDoors.isEmpty && toDoors.isEmpty) {
-      return _shortestLink(from, to, avoidStairs: avoidStairs);
+    if (avoidStairs &&
+        [from.kind, to.kind].any((k) => k == 'stairs' || k == 'fire_escape')) {
+      return null;
     }
-    return _shortestDoors(
-      from,
-      to,
-      fromDoors,
-      toDoors,
-      avoidStairs: avoidStairs,
-    );
-  }
+    final starts = _access(from);
+    final goals = _access(to);
+    if (starts.isEmpty || goals.isEmpty) return null;
 
-  SheetRoute? _shortestLink(
-    SheetNode from,
-    SheetNode to, {
-    required bool avoidStairs,
-  }) {
-    final startLink = _links[from.id];
-    final endLink = _links[to.id];
-    if (startLink == null || endLink == null) return null;
-    final start = startLink.vertex;
-    final goal = endLink.vertex;
-    final dist = <String, double>{start: startLink.length};
-    final parent = <String, String>{};
-    final camePoints = <String, List<SheetPoint>>{};
-    final done = <String>{};
-    while (true) {
-      String? current;
-      var best = double.infinity;
-      for (final entry in dist.entries) {
-        if (done.contains(entry.key)) continue;
-        final score = entry.value + _straightLine(entry.key, goal);
-        if (score < best) {
-          best = score;
-          current = entry.key;
-        }
+    // Multi-source A*: g includes the walk from the room. The scaled
+    // straight-line estimate stays admissible even on rounded CAD edges.
+    final cost = <String, double>{};
+    final paths = <String, ({String parent, List<SheetPoint> points})>{};
+    final queue = SplayTreeSet<({double score, double g, String id})>((a, b) {
+      final order = a.score.compareTo(b.score);
+      if (order != 0) return order;
+      final tie = a.g.compareTo(b.g);
+      return tie == 0 ? a.id.compareTo(b.id) : tie;
+    });
+    void enqueue(String id, double g) {
+      if (g >= (cost[id] ?? double.infinity)) return;
+      cost[id] = g;
+      var h = double.infinity;
+      for (final dest in goals.entries) {
+        h = math.min(h, _scale * _straightLine(id, dest.key) + dest.value.cost);
       }
-      if (current == null) return null;
-      if (current == goal) break;
-      done.add(current);
-      final traveled = dist[current]!;
-      for (final hop in _graph[current] ?? const <_Hop>[]) {
-        if (done.contains(hop.to)) continue;
-        if (avoidStairs && hop.stairs) continue;
-        final score = traveled + hop.length;
-        final known = dist[hop.to];
-        if (known == null || score < known) {
-          dist[hop.to] = score;
-          parent[hop.to] = current;
-          camePoints[hop.to] = hop.points;
-        }
-      }
+      queue.add((score: g + h, g: g, id: id));
     }
-    final goalDistance = dist[goal];
-    if (goalDistance == null) return null;
-    final line = <SheetPoint>[SheetPoint(from.x, from.y)];
-    final pieces = <List<SheetPoint>>[];
-    var cursor = goal;
-    while (cursor != start) {
-      final points = camePoints[cursor];
-      final previous = parent[cursor];
-      if (points == null || previous == null) return null;
-      pieces.add(points);
-      cursor = previous;
-    }
-    for (final points in pieces.reversed) {
-      for (final point in points) {
-        final last = line.last;
-        if (last.x != point.x || last.y != point.y) line.add(point);
-      }
-    }
-    line.add(SheetPoint(to.x, to.y));
-    final length = ((goalDistance + endLink.length) * 100).round() / 100;
-    return SheetRoute(length: length, points: line);
-  }
 
-  SheetRoute? _shortestDoors(
-    SheetNode from,
-    SheetNode to,
-    List<SheetEntry> fromDoors,
-    List<SheetEntry> toDoors, {
-    required bool avoidStairs,
-  }) {
-    final dist = <String, double>{};
-    final parent = <String, String>{};
-    final camePoints = <String, List<SheetPoint>>{};
-    final heads = <String, List<SheetPoint>>{};
-    if (fromDoors.isEmpty) {
-      final link = _links[from.id];
-      if (link == null) return null;
-      dist[link.vertex] = link.length;
-      heads[link.vertex] = [SheetPoint(from.x, from.y)];
-    } else {
-      for (final door in fromDoors) {
-        for (final side in _doorSides(door.x, door.y, avoidStairs)) {
-          final known = dist[side.vertex];
-          if (known != null && known <= side.cost) continue;
-          dist[side.vertex] = side.cost;
-          heads[side.vertex] = side.points;
-          parent.remove(side.vertex);
-          camePoints.remove(side.vertex);
-        }
-      }
+    for (final start in starts.entries) {
+      enqueue(start.key, start.value.cost);
     }
-    if (dist.isEmpty) return null;
-
-    final finishes = <String, _DoorFinish>{};
-    if (toDoors.isEmpty) {
-      final link = _links[to.id];
-      if (link == null) return null;
-      finishes[link.vertex] = _DoorFinish(link.length, [
-        SheetPoint(to.x, to.y),
-      ]);
-    } else {
-      for (final door in toDoors) {
-        for (final side in _doorSides(door.x, door.y, avoidStairs)) {
-          final reversed = side.points.reversed.toList();
-          final known = finishes[side.vertex];
-          if (known != null && known.extra <= side.cost) continue;
-          finishes[side.vertex] = _DoorFinish(
-            side.cost,
-            reversed.length <= 1 ? const [] : reversed.sublist(1),
-          );
-        }
-      }
-    }
-    if (finishes.isEmpty) return null;
-
-    final done = <String>{};
-    String? bestVertex;
-    _DoorFinish? bestFinish;
-    var bestCost = double.infinity;
-    while (true) {
-      String? current;
-      var bestScore = double.infinity;
-      for (final entry in dist.entries) {
-        if (done.contains(entry.key)) continue;
-        final score = entry.value + _goalDistance(entry.key, finishes.keys);
-        if (score < bestScore) {
-          bestScore = score;
-          current = entry.key;
-        }
-      }
-      if (current == null) break;
-      final finish = finishes[current];
-      if (finish != null) {
-        final total = dist[current]! + finish.extra;
-        if (total < bestCost) {
-          bestCost = total;
-          bestVertex = current;
-          bestFinish = finish;
-        }
-      }
-      if (bestCost < double.infinity && bestScore >= bestCost) break;
-      done.add(current);
-      final traveled = dist[current]!;
-      for (final hop in _graph[current] ?? const <_Hop>[]) {
-        if (done.contains(hop.to)) continue;
-        if (avoidStairs && hop.stairs) continue;
-        final score = traveled + hop.length;
-        final known = dist[hop.to];
-        if (known == null || score < known) {
-          dist[hop.to] = score;
-          parent[hop.to] = current;
-          camePoints[hop.to] = hop.points;
-        }
-      }
-    }
-    if (bestVertex == null || bestFinish == null) return null;
-    final pieces = <List<SheetPoint>>[];
-    var cursor = bestVertex;
-    while (parent.containsKey(cursor)) {
-      final points = camePoints[cursor];
-      final previous = parent[cursor];
-      if (points == null || previous == null) return null;
-      pieces.add(points);
-      cursor = previous;
-    }
-    final head = heads[cursor];
-    if (head == null || head.isEmpty) return null;
-    final line = <SheetPoint>[...head];
-    for (final points in pieces.reversed) {
-      for (final point in points) {
-        final last = line.last;
-        if (last.x != point.x || last.y != point.y) line.add(point);
-      }
-    }
-    for (final point in bestFinish.tail) {
-      final last = line.last;
-      if (last.x != point.x || last.y != point.y) line.add(point);
-    }
-    final length = (bestCost * 100).round() / 100;
-    return SheetRoute(length: length, points: line);
-  }
-
-  List<_DoorSide> _doorSides(double x, double y, bool avoidStairs) {
     var best = double.infinity;
-    SheetEdge? edge;
-    var segment = 0;
-    var join = const SheetPoint(0, 0);
-    for (final candidate in edges) {
-      if (avoidStairs && candidate.stairs) continue;
-      final points = candidate.points;
-      for (var i = 1; i < points.length; i++) {
-        final hit = _closestOnSegment(x, y, points[i - 1], points[i]);
-        if (hit.distance < best) {
-          best = hit.distance;
-          edge = candidate;
-          segment = i - 1;
-          join = hit.point;
-        }
+    String? end;
+    while (queue.isNotEmpty) {
+      final next = queue.first;
+      queue.remove(next);
+      if (next.score >= best) break;
+      if (next.g != cost[next.id]) continue;
+      final finish = goals[next.id];
+      if (finish != null && next.g + finish.cost < best) {
+        best = next.g + finish.cost;
+        end = next.id;
+      }
+      for (final hop in _graph[next.id] ?? const <_Hop>[]) {
+        if (avoidStairs && hop.stairs) continue;
+        final g = next.g + hop.length;
+        if (g >= (cost[hop.to] ?? double.infinity)) continue;
+        paths[hop.to] = (parent: next.id, points: hop.points);
+        enqueue(hop.to, g);
       }
     }
-    if (edge == null || edge.points.isEmpty) return const [];
-    final door = SheetPoint(x, y);
-    final points = edge.points;
-    final towardA = <SheetPoint>[door];
-    _pushPoint(towardA, join);
-    for (var k = segment; k >= 0; k--) {
-      _pushPoint(towardA, points[k]);
+    if (end == null) return null;
+    final parts = <List<SheetPoint>>[];
+    var cursor = end;
+    while (paths.containsKey(cursor)) {
+      final part = paths[cursor]!;
+      parts.add(part.points);
+      cursor = part.parent;
     }
-    final towardB = <SheetPoint>[door];
-    _pushPoint(towardB, join);
-    for (var k = segment + 1; k < points.length; k++) {
-      _pushPoint(towardB, points[k]);
+    final points = <SheetPoint>[starts[cursor]!.point];
+    _pushPoint(points, _positions[cursor]!);
+    for (final part in parts.reversed) {
+      for (final p in part) {
+        _pushPoint(points, p);
+      }
     }
-    return [
-      _DoorSide(edge.a, _polylineLength(towardA), towardA),
-      _DoorSide(edge.b, _polylineLength(towardB), towardB),
-    ];
+    _pushPoint(points, goals[end]!.point);
+    return SheetRoute(length: (best * 100).round() / 100, points: points);
   }
 
-  double _goalDistance(String vertex, Iterable<String> goals) {
-    var best = double.infinity;
-    for (final goal in goals) {
-      final distance = _straightLine(vertex, goal);
-      if (distance < best) best = distance;
+  late final double _scale = edges.fold<double>(1, (scale, e) {
+    final d = _straightLine(e.a, e.b);
+    return d > 0 ? math.min(scale, e.length / d) : scale;
+  });
+
+  Map<String, ({double cost, SheetPoint point})> _access(SheetNode node) {
+    final options = <String, ({double cost, SheetPoint point})>{};
+    void add(String key, SheetPoint point) {
+      final link = _links[key];
+      if (link == null || !_positions.containsKey(link.vertex)) return;
+      if ((options[link.vertex]?.cost ?? double.infinity) > link.length) {
+        options[link.vertex] = (cost: link.length, point: point);
+      }
     }
-    return best == double.infinity ? 0 : best;
+
+    final doors = _entriesByRoom[node.id] ?? const <SheetEntry>[];
+    if (doors.isEmpty) add(node.id, SheetPoint(node.x, node.y));
+    for (final door in doors) {
+      add('door:${door.id}', SheetPoint(door.x, door.y));
+    }
+    return options;
   }
 
   double _straightLine(String fromId, String toId) {
@@ -508,19 +359,84 @@ class GroundSheet {
   }
 }
 
-class _DoorSide {
-  const _DoorSide(this.vertex, this.cost, this.points);
+void _splitAtEntrances(
+  List<SheetEdge> edges,
+  List<SheetEntry> doors,
+  Map<String, List<_Hop>> graph,
+  Map<String, SheetPoint> positions,
+  Map<String, SheetLink> links,
+) {
+  final cuts =
+      <
+        SheetEdge,
+        List<({int segment, double along, SheetPoint point, String key})>
+      >{};
+  for (final door in doors) {
+    SheetEdge? edge;
+    var best = double.infinity;
+    var segment = 0;
+    var join = SheetPoint(door.x, door.y);
+    for (final e in edges) {
+      for (int i = 1; i < e.points.length; i++) {
+        final hit = _closestOnSegment(
+          door.x,
+          door.y,
+          e.points[i - 1],
+          e.points[i],
+        );
+        if (hit.distance < best) {
+          edge = e;
+          segment = i;
+          best = hit.distance;
+          join = hit.point;
+        }
+      }
+    }
+    if (edge == null) continue;
+    final key = 'door:${door.id}';
+    final along = _polylineLength([edge.points[segment - 1], join]);
+    positions[key] = join;
+    links[key] = SheetLink(vertex: key, length: best);
+    (cuts[edge] ??= []).add((
+      segment: segment,
+      along: along,
+      point: join,
+      key: key,
+    ));
+  }
+  for (final edge in edges) {
+    void both(String a, String b, List<SheetPoint> line, double cost) {
+      _remember(graph, a, b, cost, line, edge.stairs);
+      _remember(graph, b, a, cost, line.reversed.toList(), edge.stairs);
+    }
 
-  final String vertex;
-  final double cost;
-  final List<SheetPoint> points;
-}
-
-class _DoorFinish {
-  const _DoorFinish(this.extra, this.tail);
-
-  final double extra;
-  final List<SheetPoint> tail;
+    final splits = cuts[edge];
+    if (splits == null) {
+      both(edge.a, edge.b, edge.points, edge.length);
+      continue;
+    }
+    splits.sort(
+      (a, b) => a.segment != b.segment
+          ? a.segment.compareTo(b.segment)
+          : a.along.compareTo(b.along),
+    );
+    var id = edge.a;
+    var segment = 1;
+    var point = edge.points.first;
+    for (final cut in splits) {
+      final line = [
+        point,
+        ...edge.points.sublist(segment, cut.segment),
+        cut.point,
+      ];
+      both(id, cut.key, line, _polylineLength(line));
+      id = cut.key;
+      segment = cut.segment;
+      point = cut.point;
+    }
+    final line = [point, ...edge.points.sublist(segment)];
+    both(id, edge.b, line, _polylineLength(line));
+  }
 }
 
 ({SheetPoint point, double distance}) _closestOnSegment(

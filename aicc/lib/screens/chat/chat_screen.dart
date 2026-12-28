@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import '../../features/navigation_mode/presentation/navigation_mode_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,6 +53,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final List<ChatMessage> _messages = [];
   String? _sessionId;
   bool _loadingHistory = false;
+  bool _historyFailed = false;
   bool _replying = false;
   bool _listening = false;
   bool _transcribing = false;
@@ -75,7 +77,9 @@ class _ChatScreenState extends State<ChatScreen> {
       },
     );
     _sessionId = widget.sessionId;
-    _speakerOn = context.read<SharedPreferences>().getBool(kSpeakerEnabledPrefsKey) ?? true;
+    _speakerOn =
+        context.read<SharedPreferences>().getBool(kSpeakerEnabledPrefsKey) ??
+        true;
     if (_sessionId != null) _loadHistory();
     if (!widget.readOnly) _armUnibotVisit();
   }
@@ -87,7 +91,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _armUnibotVisit() {
     _unibotTimer?.cancel();
-    if (_listening || _transcribing) return;
+    if (_listening || _transcribing || _messages.isNotEmpty) return;
     _unibotTimer = Timer(const Duration(seconds: 4), () {
       if (!mounted || _listening || _transcribing) return;
       setState(() => _unibotVisiting = true);
@@ -100,15 +104,24 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _loadHistory() async {
-    setState(() => _loadingHistory = true);
+    setState(() {
+      _loadingHistory = true;
+      _historyFailed = false;
+      _error = null;
+    });
     try {
-      final messages = await context.read<ChatRepository>().listMessages(_sessionId!);
+      final messages = await context.read<ChatRepository>().listMessages(
+        _sessionId!,
+      );
       if (!mounted) return;
       setState(() => _messages.addAll(messages));
       _scrollToEnd();
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = describeError(error));
+      setState(() {
+        _historyFailed = true;
+        _error = describeError(error);
+      });
     } finally {
       if (mounted) setState(() => _loadingHistory = false);
     }
@@ -141,17 +154,30 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _send() async {
     final text = _input.text.trim();
-    if (text.isEmpty || _replying || widget.readOnly) return;
+    if (text.isEmpty ||
+        _replying ||
+        _loadingHistory ||
+        _historyFailed ||
+        _listening ||
+        _transcribing ||
+        widget.readOnly) {
+      return;
+    }
     final repo = context.read<ChatRepository>();
     final session = context.read<SessionProvider>();
     final uid = context.read<AuthService>().currentUser?.uid;
     if (uid == null) return;
 
     _input.clear();
-    setState(() => _replying = true);
+    _unibotTimer?.cancel();
+    setState(() {
+      _error = null;
+      _replying = true;
+    });
     final now = DateTime.now();
     try {
       _sessionId ??= await repo.createSession(chatTitleFrom(text));
+      if (!mounted) return;
       final userMessage = ChatMessage(
         id: 'local-user-$now',
         sessionId: _sessionId!,
@@ -163,12 +189,20 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _messages.add(userMessage));
       _scrollToEnd();
       await repo.addMessage(userMessage);
+      if (!mounted) return;
 
-      final prior = _messages.where((message) => message.id != userMessage.id).toList();
+      final prior = _messages
+          .where(
+            (m) =>
+                m.id != userMessage.id &&
+                m.userId == uid &&
+                m.sessionId == _sessionId,
+          )
+          .toList();
       final reply = await _engine.respond(
         text: text,
         student: session.student,
-        history: prior.length <= 6 ? prior : prior.sublist(prior.length - 6),
+        history: prior,
       );
       if (!mounted) return;
       final assistant = ChatMessage(
@@ -186,12 +220,20 @@ class _ChatScreenState extends State<ChatScreen> {
       setState(() => _messages.add(assistant));
       _scrollToEnd();
       await repo.addMessage(assistant);
-      if (_speakerOn) await _voice.speak(reply.text);
+      if (mounted && _speakerOn) await _voice.speak(reply.text);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = describeError(error));
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(describeError(error))),
+        SnackBar(
+          content: Text(describeError(error)),
+          action: SnackBarAction(
+            label: 'Edit question',
+            onPressed: () {
+              if (mounted && _input.text.isEmpty) _input.text = text;
+            },
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _replying = false);
@@ -209,17 +251,21 @@ class _ChatScreenState extends State<ChatScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: const Text(
               'Past conversation. This replay is read only.',
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         Expanded(child: _conversation()),
-        if (!widget.readOnly) _composer(),
+        if (!widget.readOnly && !_loadingHistory && !_historyFailed)
+          _composer(),
       ],
     );
     if (widget.embedded) return body;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.readOnly ? 'Chat replay' : 'New Chat'),
+        title: Text(widget.readOnly ? 'Chat replay' : 'UniBot'),
         actions: [_speakerButton()],
       ),
       body: SafeArea(top: false, child: body),
@@ -232,10 +278,15 @@ class _ChatScreenState extends State<ChatScreen> {
       onPressed: () async {
         final next = !_speakerOn;
         setState(() => _speakerOn = next);
-        await context.read<SharedPreferences>().setBool(kSpeakerEnabledPrefsKey, next);
+        await context.read<SharedPreferences>().setBool(
+          kSpeakerEnabledPrefsKey,
+          next,
+        );
         if (!next) await _voice.stopSpeaking();
       },
-      icon: Icon(_speakerOn ? Icons.volume_up_rounded : Icons.volume_off_rounded),
+      icon: Icon(
+        _speakerOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+      ),
     );
   }
 
@@ -248,19 +299,15 @@ class _ChatScreenState extends State<ChatScreen> {
         icon: Icons.forum_outlined,
         title: 'Chat unavailable',
         message: _error!,
+        actionLabel: _historyFailed ? 'Retry' : null,
+        onAction: _historyFailed ? _loadHistory : null,
       );
     }
     if (widget.readOnly || _messages.isEmpty) {
       return widget.readOnly ? _messageList() : _voiceHub();
     }
 
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Column(
-      children: [
-        if (!keyboardOpen) SizedBox(height: 168, child: _voiceHub()),
-        Expanded(child: _messageList()),
-      ],
-    );
+    return _messageList();
   }
 
   Widget _voiceHub() {
@@ -268,7 +315,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxHeight = constraints.maxHeight;
-        if (!maxHeight.isFinite || maxHeight < 64) return const SizedBox.shrink();
+        if (!maxHeight.isFinite || maxHeight < 64) {
+          return const SizedBox.shrink();
+        }
         final compact = maxHeight < 200;
         final showLabel = maxHeight >= 132;
         final size = compact ? 76.0 : 112.0;
@@ -287,7 +336,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     alignment: Alignment.bottomCenter,
                     children: [
                       Material(
-                        color: _listening ? AppColors.danger : AppColors.primary,
+                        color: _listening
+                            ? AppColors.danger
+                            : AppColors.primary,
                         elevation: 0,
                         shape: const CircleBorder(),
                         child: InkWell(
@@ -300,8 +351,8 @@ class _ChatScreenState extends State<ChatScreen> {
                               _transcribing
                                   ? Icons.hourglass_top_rounded
                                   : _listening
-                                      ? Icons.stop_rounded
-                                      : Icons.mic_rounded,
+                                  ? Icons.stop_rounded
+                                  : Icons.mic_rounded,
                               color: Colors.white,
                               size: compact ? 32 : 48,
                             ),
@@ -318,7 +369,9 @@ class _ChatScreenState extends State<ChatScreen> {
                             curve: Curves.easeOutBack,
                             child: UnibotAvatar(
                               size: compact ? 44 : 64,
-                              mood: _listening || _transcribing ? UnibotMood.thumbsUp : UnibotMood.wink,
+                              mood: _listening || _transcribing
+                                  ? UnibotMood.thumbsUp
+                                  : UnibotMood.wink,
                             ),
                           ),
                         ),
@@ -332,8 +385,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     _transcribing
                         ? 'Turning speech into text…'
                         : _listening
-                            ? 'Listening… tap to send'
-                            : 'Tap to talk',
+                        ? 'Listening… tap to send'
+                        : 'Tap to talk',
                     style: TextStyle(
                       color: context.palette.muted,
                       fontWeight: FontWeight.w600,
@@ -376,14 +429,38 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _suggestionQueue() {
     final palette = context.palette;
+    final last = _messages.lastOrNull;
+    final questions = switch (last?.source) {
+      final String s when s.startsWith('academic:') => [
+        'Which ones are below my goal?',
+        'Which is lowest?',
+        'Make a study plan',
+        'Compare semesters',
+        'Set my target to 90%',
+        'Show my courses',
+        'What is my CGPA?',
+      ],
+      'rag' when last!.content.contains('\n- ') => [
+        'First one',
+        'Second one',
+        if (last.content.split('\n- ').length > 3) 'Third one',
+      ],
+      'rag' => [
+        'In Urdu',
+        'In Roman Urdu',
+        'What is my attendance?',
+        'Where is the library?',
+      ],
+      _ => suggestedQuestions,
+    };
     return SizedBox(
       height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: suggestedQuestions.length,
+        itemCount: questions.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final question = suggestedQuestions[index];
+          final question = questions[index];
           return ActionChip(
             visualDensity: VisualDensity.compact,
             backgroundColor: palette.card,
@@ -408,13 +485,52 @@ class _ChatScreenState extends State<ChatScreen> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         child: Column(
           children: [
-            if (widget.embedded)
-              Align(alignment: Alignment.centerRight, child: _speakerButton()),
+            if (widget.embedded || _messages.isNotEmpty)
+              Row(
+                children: [
+                  if (_messages.isNotEmpty) ...[
+                    Icon(
+                      Icons.history_rounded,
+                      size: 16,
+                      color: context.palette.muted,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Context saved in this chat',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.muted,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Start a new chat',
+                      icon: const Icon(Icons.add_comment_outlined),
+                      onPressed: _replying || _listening || _transcribing
+                          ? null
+                          : () {
+                              unawaited(_voice.stopSpeaking());
+                              setState(() {
+                                _messages.clear();
+                                _sessionId = null;
+                                _error = null;
+                                _input.clear();
+                              });
+                              _armUnibotVisit();
+                            },
+                    ),
+                  ] else
+                    const Spacer(),
+                  if (widget.embedded) _speakerButton(),
+                ],
+              ),
             if (_listening || _transcribing) ...[
               const _ListeningWave(),
               const SizedBox(height: 6),
               Text(
-                _transcribing ? 'Turning speech into text…' : 'Listening… tap stop when you finish',
+                _transcribing
+                    ? 'Turning speech into text…'
+                    : 'Listening… tap stop when you finish',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.label.copyWith(color: AppColors.primary),
               ),
@@ -439,8 +555,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
                     decoration: const InputDecoration(
-                      hintText: 'Ask AICC…',
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      hintText: 'Ask UniBot…',
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -481,7 +600,9 @@ class _ChatScreenState extends State<ChatScreen> {
         if (spoken.trim().isNotEmpty) {
           await _send();
         } else {
-          _showMicHelp('No words were heard. Speak a little longer, then tap stop.');
+          _showMicHelp(
+            'No words were heard. Speak a little longer, then tap stop.',
+          );
         }
       } catch (error) {
         if (!mounted) return;
@@ -521,7 +642,10 @@ class _ChatScreenState extends State<ChatScreen> {
         title: const Text('Microphone'),
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
         ],
       ),
     );
@@ -541,9 +665,13 @@ class _Bubble extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.82,
+        ),
         decoration: BoxDecoration(
-          color: mine ? Theme.of(context).colorScheme.primary : context.palette.card,
+          color: mine
+              ? Theme.of(context).colorScheme.primary
+              : context.palette.card,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -571,12 +699,22 @@ class _Bubble extends StatelessWidget {
                 height: 1.35,
               ),
             ),
-            if (!mine && kDebugMode && message.source != null)
+            if (!mine && message.source != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'answered by: ${message.source}',
-                  style: TextStyle(fontSize: 10, color: mine ? Colors.white70 : context.palette.muted),
+                  switch (message.source) {
+                    final String s when s.startsWith('academic:') =>
+                      'AICC · Demo record',
+                    'rag' => 'Campus handbook',
+                    'offline' => 'Offline · Service unavailable',
+                    'router' => 'Campus map',
+                    _ => 'UniBot',
+                  },
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: mine ? Colors.white70 : context.palette.muted,
+                  ),
                 ),
               ),
             if (!mine && message.actionUrl != null) ...[
@@ -586,22 +724,45 @@ class _Bubble extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.control),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.control),
-                  onTap: () => openDocument(
-                    context,
-                    title: message.actionLabel ?? 'Document',
-                    url: message.actionUrl!,
-                  ),
+                  onTap: () {
+                    if (message.actionUrl!.startsWith('aicc:map/')) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => NavigationModeScreen(
+                            destinationId: message.actionUrl!.substring(9),
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    openDocument(
+                      context,
+                      title: message.actionLabel ?? 'Document',
+                      url: message.actionUrl!,
+                    );
+                  },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.description_outlined, color: AppColors.primary, size: 20),
+                        Icon(
+                          message.actionUrl!.startsWith("aicc:map/")
+                              ? Icons.directions_outlined
+                              : Icons.description_outlined,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             message.actionLabel ?? 'View document',
-                            style: AppTextStyles.label.copyWith(color: AppColors.primary),
+                            style: AppTextStyles.label.copyWith(
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -624,7 +785,8 @@ class _ListeningWave extends StatefulWidget {
   State<_ListeningWave> createState() => _ListeningWaveState();
 }
 
-class _ListeningWaveState extends State<_ListeningWave> with SingleTickerProviderStateMixin {
+class _ListeningWaveState extends State<_ListeningWave>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 800),
@@ -673,7 +835,8 @@ class _TypingIndicator extends StatefulWidget {
   State<_TypingIndicator> createState() => _TypingIndicatorState();
 }
 
-class _TypingIndicatorState extends State<_TypingIndicator> with SingleTickerProviderStateMixin {
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -751,8 +914,12 @@ class _RoundIconButton extends StatelessWidget {
         tooltip: tooltip,
         onPressed: onPressed,
         style: IconButton.styleFrom(
-          backgroundColor: filled ? Theme.of(context).colorScheme.primary : context.palette.background,
-          foregroundColor: filled ? Colors.white : Theme.of(context).colorScheme.primary,
+          backgroundColor: filled
+              ? Theme.of(context).colorScheme.primary
+              : context.palette.background,
+          foregroundColor: filled
+              ? Colors.white
+              : Theme.of(context).colorScheme.primary,
         ),
         icon: Icon(icon),
       ),

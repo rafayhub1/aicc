@@ -42,7 +42,9 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
       if (!mounted) return;
       setState(() {
         _sessions = sessions;
-        _selected.removeWhere((id) => sessions.every((session) => session.id != id));
+        _selected.removeWhere(
+          (id) => sessions.every((session) => session.id != id),
+        );
       });
     } catch (error) {
       if (!mounted) return;
@@ -58,15 +60,16 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
       await repo.deleteSessions(ids);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(describeError(error))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeError(error))));
       await _load();
       return;
     }
     if (!mounted) return;
     setState(() {
-      _sessions = _sessions?.where((session) => !ids.contains(session.id)).toList();
+      _sessions = _sessions
+          ?.where((session) => !ids.contains(session.id))
+          .toList();
       _selected.clear();
     });
   }
@@ -107,23 +110,22 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
         )
         .closed
         .then((_) async {
-      if (undone) return;
-      try {
-        await repo.deleteSession(session.id);
-      } catch (error) {
-        if (!mounted) return;
-        setState(() {
-          final current = _sessions;
-          if (current == null) return;
-          if (current.any((item) => item.id == session.id)) return;
-          final insertAt = index.clamp(0, current.length);
-          current.insert(insertAt, session);
+          if (undone) return;
+          try {
+            await repo.deleteSession(session.id);
+          } catch (error) {
+            if (!mounted) return;
+            setState(() {
+              final current = _sessions;
+              if (current == null) return;
+              if (current.any((item) => item.id == session.id)) return;
+              final insertAt = index.clamp(0, current.length);
+              current.insert(insertAt, session);
+            });
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(describeError(error))));
+          }
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(describeError(error))),
-        );
-      }
-    });
   }
 
   @override
@@ -179,7 +181,12 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
               if (_selected.isEmpty)
                 TextButton(
                   onPressed: _clearAll,
-                  child: Text('Clear all', style: AppTextStyles.label.copyWith(color: AppColors.danger)),
+                  child: Text(
+                    'Clear all',
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.danger,
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -197,7 +204,9 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
                       padding: const EdgeInsets.only(top: 8, bottom: 8),
                       child: Text(
                         label,
-                        style: AppTextStyles.label.copyWith(color: context.palette.muted),
+                        style: AppTextStyles.label.copyWith(
+                          color: context.palette.muted,
+                        ),
                       ),
                     ),
                     for (final session in grouped[label]!)
@@ -208,22 +217,24 @@ class _ChatHistoryScreenState extends State<ChatHistoryScreen> {
                         onTap: () {
                           if (_selected.isNotEmpty) {
                             setState(() {
-                              if (!_selected.add(session.id)) _selected.remove(session.id);
+                              if (!_selected.add(session.id)) {
+                                _selected.remove(session.id);
+                              }
                             });
                             return;
                           }
                           Navigator.of(context).push(
                             fadeSlideRoute<void>(
-                              ChatScreen(
-                                sessionId: session.id,
-                                readOnly: true,
-                              ),
+                              ChatScreen(sessionId: session.id),
                             ),
                           );
                         },
-                        onLongPress: () => setState(() => _selected.add(session.id)),
+                        onLongPress: () =>
+                            setState(() => _selected.add(session.id)),
                         onDismissed: () {
-                          final index = sessions.indexWhere((item) => item.id == session.id);
+                          final index = sessions.indexWhere(
+                            (item) => item.id == session.id,
+                          );
                           if (index >= 0) _scheduleDelete(session, index);
                         },
                       ),
@@ -268,20 +279,32 @@ class _SessionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tile = Card(
       elevation: 0,
-      color: selected ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16) : context.palette.card,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.card)),
+      color: selected
+          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.16)
+          : context.palette.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
       child: ListTile(
         onTap: onTap,
         onLongPress: onLongPress,
         leading: Icon(
-          selected ? Icons.check_circle_rounded : Icons.chat_bubble_outline_rounded,
+          selected
+              ? Icons.check_circle_rounded
+              : Icons.chat_bubble_outline_rounded,
           color: AppColors.primary,
         ),
-        title: Text(session.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(
+          session.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         subtitle: Text(relativeTime(session.createdAt)),
       ),
     );
-    if (selecting) return Padding(padding: const EdgeInsets.only(bottom: 8), child: tile);
+    if (selecting) {
+      return Padding(padding: const EdgeInsets.only(bottom: 8), child: tile);
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Dismissible(

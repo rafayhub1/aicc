@@ -1,4 +1,4 @@
-import '../core/academics.dart';
+import 'academic_assistant.dart';
 import '../core/formatters.dart';
 import '../models/chat_message.dart';
 import '../models/faculty.dart';
@@ -18,7 +18,12 @@ class ChatAction {
 }
 
 class ChatReply {
-  const ChatReply(this.text, {this.action, this.placeIds = const [], this.source});
+  const ChatReply(
+    this.text, {
+    this.action,
+    this.placeIds = const [],
+    this.source,
+  });
 
   final String text;
   final ChatAction? action;
@@ -27,7 +32,11 @@ class ChatReply {
 }
 
 class ChatEngine {
-  ChatEngine({required this.api, required this.facultyLoader, required this.placesLoader});
+  ChatEngine({
+    required this.api,
+    required this.facultyLoader,
+    required this.placesLoader,
+  });
 
   final ApiService api;
   final Future<List<Faculty>> Function() facultyLoader;
@@ -38,12 +47,50 @@ class ChatEngine {
     required Student? student,
     List<ChatMessage> history = const [],
   }) async {
-    final places = await placesLoader();
+    final quick = classifyIntent(text);
+    final academic = await AcademicAssistant(api).reply(
+      text,
+      student,
+      history,
+      personal: quick.kind == ChatIntentKind.academics,
+    );
+    if (academic != null) {
+      return ChatReply(academic.text, source: academic.source);
+    }
+    final q = text.trim().toLowerCase();
+    const destinations = {
+      'senior computer lab': 'f2_computer',
+      'junior computer lab': 'f1_computer',
+      'art room': 'f1_art',
+      'second floor physics lab': 'f2_art',
+    };
+    for (final entry in destinations.entries) {
+      if (q.contains(entry.key) &&
+          (q == entry.key ||
+              RegExp(
+                r'\b(where|navigate|take me|find|directions|reach|route|kahan)\b',
+              ).hasMatch(q))) {
+        final level = entry.value.startsWith('f2') ? 'second' : 'first';
+        return ChatReply(
+          'The ${entry.key} is on the $level floor. Choose your starting point to see the route. Upper-floor paths are provisional.',
+          source: 'router',
+          action: ChatAction(
+            label: 'Show route',
+            url: 'aicc:map/${entry.value}',
+          ),
+        );
+      }
+    }
+    final places =
+        quick.kind == ChatIntentKind.unknown || quick.kind == ChatIntentKind.faq
+        ? await placesLoader()
+        : <CampusPlace>[];
     final intent = classifyIntent(text, places: places);
     switch (intent.kind) {
       case ChatIntentKind.greeting:
         final name = student == null ? 'there' : firstName(student.name);
-        final offer = _greetingOffers[text.trim().length % _greetingOffers.length];
+        final offer =
+            _greetingOffers[text.trim().length % _greetingOffers.length];
         return ChatReply('Hello $name. $offer');
       case ChatIntentKind.faq:
       case ChatIntentKind.unknown:
@@ -63,7 +110,7 @@ class ChatEngine {
           noun: 'roll number slip',
         );
       case ChatIntentKind.academics:
-        return _academicsReply(text, student);
+        return _groundedReply(text, intent, history);
       case ChatIntentKind.faculty:
         return _facultyReply(text);
       case ChatIntentKind.navigation:
@@ -77,10 +124,19 @@ class ChatEngine {
       if (item.id == placeId) place = item;
     }
     if (place == null) {
-      return const ChatReply('I could not find that place on the campus map.', source: 'router');
+      return const ChatReply(
+        'I could not find that place on the campus map.',
+        source: 'router',
+      );
     }
-    final where = place.placeLabel.isEmpty ? '' : ' It is at ${place.placeLabel}.';
-    return ChatReply('Here is ${place.name}.$where', placeIds: [place.id], source: 'router');
+    final where = place.placeLabel.isEmpty
+        ? ''
+        : ' It is at ${place.placeLabel}.';
+    return ChatReply(
+      'Here is ${place.name}.$where',
+      placeIds: [place.id],
+      source: 'router',
+    );
   }
 
   Future<ChatReply> _groundedReply(
@@ -89,20 +145,34 @@ class ChatEngine {
     List<ChatMessage> history,
   ) async {
     try {
-      final turns = <({String role, String content})>[
-        for (final message in history)
-          if (message.content.trim().isNotEmpty)
-            (role: message.role, content: message.content),
-      ];
+      // Only completed handbook exchanges belong in the server context.
+      // Omit personal questions, course records, contact details and document links.
+      final turns = <({String role, String content})>[];
+      for (var i = 1; i < history.length; i++) {
+        final user = history[i - 1], answer = history[i];
+        if (user.isUser &&
+            !answer.isUser &&
+            answer.source == 'rag' &&
+            user.sessionId == answer.sessionId &&
+            user.userId == answer.userId) {
+          turns.add((role: 'user', content: user.content));
+          turns.add((role: 'assistant', content: answer.content));
+        }
+      }
       final answer = await api.askAssistant(text, turns);
       if (answer.text.trim().isNotEmpty || answer.placeIds.isNotEmpty) {
-        return ChatReply(answer.text.trim(), placeIds: answer.placeIds, source: 'rag');
+        return ChatReply(
+          answer.text.trim(),
+          placeIds: answer.placeIds,
+          source: 'rag',
+        );
       }
     } catch (_) {}
-    if (intent.faqAnswer != null) return ChatReply(intent.faqAnswer!);
-    final local = matchKnowledge(text.toLowerCase());
-    if (local != null) return ChatReply(local);
-    return const ChatReply(_fallback);
+    final local = intent.faqAnswer ?? matchKnowledge(text.toLowerCase());
+    return ChatReply(
+      local ?? 'I couldn’t reach the handbook. Try again shortly or ask about your record.',
+      source: 'offline',
+    );
   }
 
   Future<ChatReply> _documentReply({
@@ -141,60 +211,6 @@ class ChatEngine {
     );
   }
 
-  Future<ChatReply> _academicsReply(String text, Student? student) async {
-    if (student == null) {
-      return const ChatReply(
-        'Sign in so I can read your courses and attendance.',
-      );
-    }
-    final courses = await api.getCourses(student.id);
-    final current = coursesForSemester(courses, student.semester);
-    final asked = text.toLowerCase();
-    final focused = current.where((course) {
-      return asked.contains(course.courseName.toLowerCase()) ||
-          asked.contains(course.courseCode.toLowerCase());
-    }).toList();
-    final rows = focused.isEmpty ? current : focused;
-    final wantsCgpa = asked.contains('cgpa') || asked.contains('gpa');
-    final wantsAttendance = asked.contains('attendance') ||
-        asked.contains('present') ||
-        asked.contains('hazri') ||
-        asked.contains('حاضری');
-    final wantsCourses = asked.contains('course') || asked.contains('subject');
-
-    final buffer = StringBuffer();
-    if (wantsCgpa || (!wantsAttendance && !wantsCourses)) {
-      buffer.writeln(
-        'Your overall CGPA is ${student.cgpaOverall.toStringAsFixed(2)}.',
-      );
-    }
-    if (wantsAttendance || wantsCourses || (!wantsCgpa && focused.isNotEmpty)) {
-      final average = averageAttendance(rows);
-      if (average == null) {
-        buffer.writeln('I could not find courses for this semester.');
-      } else if (wantsAttendance || !wantsCourses) {
-        buffer.writeln(
-          'Average attendance this semester is ${average.toStringAsFixed(1)}%.',
-        );
-      }
-      if (rows.isNotEmpty && (wantsCourses || wantsAttendance || focused.isNotEmpty)) {
-        buffer.writeln('Courses:');
-        for (final course in rows) {
-          buffer.writeln(
-            '• ${course.courseName} (${course.courseCode}) — ${course.attendancePercent.toStringAsFixed(0)}%',
-          );
-        }
-      }
-    }
-    final reply = buffer.toString().trim();
-    if (reply.isEmpty) {
-      return ChatReply(
-        'You are in semester ${student.semester}, section ${student.section}. Ask me about attendance or a course name.',
-      );
-    }
-    return ChatReply(reply);
-  }
-
   Future<ChatReply> _facultyReply(String text) async {
     final people = await facultyLoader();
     if (people.isEmpty) {
@@ -214,9 +230,14 @@ class ChatEngine {
         );
       }
       final lines = available
-          .map((person) => '• ${person.fullName} — ${person.officeRoom}, ${person.officeBuilding}')
+          .map(
+            (person) =>
+                '• ${person.fullName} — ${person.officeRoom}, ${person.officeBuilding}',
+          )
           .join('\n');
-      return ChatReply('These teachers are in their offices right now:\n$lines');
+      return ChatReply(
+        'These teachers are in their offices right now:\n$lines',
+      );
     }
 
     final matches = filterFaculty(people, query: tokens.join(' '));
@@ -230,7 +251,9 @@ class ChatEngine {
           .take(6)
           .map((person) => '• ${person.fullName} (${person.department})')
           .join('\n');
-      return ChatReply('I found several people. Which one do you mean?\n$lines');
+      return ChatReply(
+        'I found several people. Which one do you mean?\n$lines',
+      );
     }
     if (matches.length > 1) {
       final lines = matches.map(_facultySummary).join('\n\n');
@@ -312,6 +335,3 @@ const _greetingOffers = [
   'What would you like to know?',
   'How can I help you?',
 ];
-
-const _fallback =
-    'I can help with your fee challan, roll number slip, courses, attendance, teachers, and campus rules. Try one of the suggestions, or ask in your own words.';
