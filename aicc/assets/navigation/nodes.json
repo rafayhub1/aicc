@@ -67,7 +67,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C north 1",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 800.65,
@@ -78,7 +78,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C north 2",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 839.29,
@@ -89,7 +89,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C north 3",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 874.57,
@@ -100,7 +100,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C south 1",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 886.69,
@@ -111,7 +111,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C north 4",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 909.85,
@@ -122,7 +122,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C south 2",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 915.13,
@@ -133,7 +133,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C north 5",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 944.05,
@@ -144,7 +144,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C south 3",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 951.97,
@@ -155,7 +155,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom C south 4",
       "zone": "block_c",
       "size": "21'-0\"x24'-0\"",
       "source_x": 986.53,
@@ -166,7 +166,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B east 1",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1158.08,
@@ -177,7 +177,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B west 1",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1158.44,
@@ -188,7 +188,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B east 2",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1227.68,
@@ -199,7 +199,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B west 2",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1227.8,
@@ -210,7 +210,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B west 3",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1281.32,
@@ -221,7 +221,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B east 3",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1298.24,
@@ -232,7 +232,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B west 4",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1362.68,
@@ -243,7 +243,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B east 4",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1362.8,
@@ -254,7 +254,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B west 5",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1432.04,
@@ -265,7 +265,7 @@
     },
     {
       "kind": "classroom",
-      "name": "Classroom",
+      "name": "Classroom B east 5",
       "zone": "block_b",
       "size": "21'-0\"x24'-0\"",
       "source_x": 1432.04,
@@ -430,7 +430,7 @@
     },
     {
       "kind": "gate",
-      "name": "Gate",
+      "name": "West gate",
       "zone": "site",
       "size": null,
       "source_x": 943.14,
@@ -452,7 +452,7 @@
     },
     {
       "kind": "gate",
-      "name": "Gate",
+      "name": "South gate",
       "zone": "site",
       "size": null,
       "source_x": 1861.51,
@@ -463,7 +463,7 @@
     },
     {
       "kind": "gate",
-      "name": "Gate",
+      "name": "Southwest gate",
       "zone": "site",
       "size": null,
       "source_x": 1862.47,
@@ -870,7 +870,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "Block D stairs",
       "zone": "block_d",
       "size": null,
       "source_x": 638.63,
@@ -881,7 +881,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "Block C stairs",
       "zone": "block_c",
       "size": null,
       "source_x": 749.39,
@@ -892,8 +892,8 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
-      "zone": "library",
+      "name": "Canteen stairs",
+      "zone": "block_d",
       "size": null,
       "source_x": 828.03,
       "source_y": 2564.59,
@@ -903,7 +903,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "East wing stairs",
       "zone": "east_wing",
       "size": null,
       "source_x": 1048.61,
@@ -914,7 +914,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "Block B stairs",
       "zone": "block_b",
       "size": null,
       "source_x": 1105.31,
@@ -925,7 +925,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs down",
+      "name": "East exterior stairs",
       "zone": "east_wing",
       "size": null,
       "source_x": 1149.18,
@@ -936,7 +936,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs down",
+      "name": "South exterior stairs",
       "zone": "east_wing",
       "size": null,
       "source_x": 1483.5,
@@ -947,7 +947,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "Block A east stairs",
       "zone": "block_a",
       "size": null,
       "source_x": 1494.83,
@@ -958,7 +958,7 @@
     },
     {
       "kind": "stairs",
-      "name": "Stairs up",
+      "name": "Block A west stairs",
       "zone": "block_a",
       "size": null,
       "source_x": 1544.87,
@@ -1120,12 +1120,180 @@
       "sheet_x": 1297.68,
       "sheet_y": 1596.72,
       "id": "gf_toilet_09"
+    },
+    {
+      "id": "gf_annex_w1",
+      "name": "East wing west 1",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1751.43,
+      "sheet_y": 1193.52
+    },
+    {
+      "id": "gf_annex_e1",
+      "name": "East wing east 1",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1837.14,
+      "sheet_y": 1193.52
+    },
+    {
+      "id": "gf_annex_w2",
+      "name": "East wing west 2",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1751.43,
+      "sheet_y": 1275.43
+    },
+    {
+      "id": "gf_annex_e2",
+      "name": "East wing east 2",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1837.14,
+      "sheet_y": 1275.43
+    },
+    {
+      "id": "gf_annex_w3",
+      "name": "East wing west 3",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1751.43,
+      "sheet_y": 1355.43
+    },
+    {
+      "id": "gf_annex_e3",
+      "name": "East wing east 3",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1837.14,
+      "sheet_y": 1355.43
+    },
+    {
+      "id": "gf_annex_w4",
+      "name": "East wing west 4",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1751.43,
+      "sheet_y": 1437.33
+    },
+    {
+      "id": "gf_annex_e4",
+      "name": "East wing east 4",
+      "kind": "classroom",
+      "zone": "east_wing",
+      "sheet_x": 1837.14,
+      "sheet_y": 1437.33
+    },
+    {
+      "id": "gf_annex_wc",
+      "name": "East wing washrooms",
+      "kind": "toilet",
+      "zone": "east_wing",
+      "sheet_x": 1812.38,
+      "sheet_y": 1104.0
+    },
+    {
+      "id": "gf_annex_hall",
+      "name": "East wing passage",
+      "kind": "corridor",
+      "zone": "east_wing",
+      "sheet_x": 1794.29,
+      "sheet_y": 1315.43
+    },
+    {
+      "id": "gf_stairs_11",
+      "name": "East wing north stairs",
+      "kind": "stairs",
+      "zone": "east_wing",
+      "sheet_x": 1744.76,
+      "sheet_y": 1110.67
+    },
+    {
+      "id": "gf_stairs_12",
+      "name": "East wing south stairs",
+      "kind": "stairs",
+      "zone": "east_wing",
+      "sheet_x": 1828.57,
+      "sheet_y": 1492.57
+    },
+    {
+      "id": "gf_stairs_10",
+      "name": "Library stairs",
+      "kind": "stairs",
+      "zone": "library",
+      "sheet_x": 747.62,
+      "sheet_y": 1412.57
+    },
+    {
+      "id": "gf_library_office_1",
+      "name": "Library office 1",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 789.52,
+      "sheet_y": 1354.48
+    },
+    {
+      "id": "gf_library_office_2",
+      "name": "Library office 2",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 815.24,
+      "sheet_y": 1369.33
+    },
+    {
+      "id": "gf_library_office_3",
+      "name": "Library office 3",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 840.95,
+      "sheet_y": 1384.19
+    },
+    {
+      "id": "gf_library_office_4",
+      "name": "Library office 4",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 866.67,
+      "sheet_y": 1399.05
+    },
+    {
+      "id": "gf_library_office_5",
+      "name": "Library office 5",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 892.38,
+      "sheet_y": 1413.9
+    },
+    {
+      "id": "gf_library_office_6",
+      "name": "Library office 6",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 918.1,
+      "sheet_y": 1428.76
+    },
+    {
+      "id": "gf_library_office_7",
+      "name": "Library office 7",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 943.81,
+      "sheet_y": 1443.62
+    },
+    {
+      "id": "gf_library_office_8",
+      "name": "Library office 8",
+      "kind": "office",
+      "zone": "library",
+      "sheet_x": 969.52,
+      "sheet_y": 1458.48
     }
   ],
   "pathways": {
     "source": "Red walkway mask on Pathway.pdf, laid over the same ground-floor sheet as 4.pdf.",
     "unit": "pdf_point",
-    "note": "Vertices and edges are the centerline of the drawn walkway. Each room links to the nearest point on that centerline. Lengths are in sheet points, the same unit as sheet_x and sheet_y. The drawing has no printed scale, so these lengths are not metres. Block B corridors and entrance points traced from ground sheet 4. Verify on campus.",
+    "note": "Vertices and edges are the centerline of the drawn walkway. Each room links to the nearest point on that centerline. Lengths are in sheet points, the same unit as sheet_x and sheet_y. The drawing has no printed scale, so these lengths are not metres. Block B corridors and entrance points traced from ground sheet 4. Verify on campus. East classroom wing, library offices and stair landings follow sheet 4. Directional room identifiers are schematic.",
     "vertices": [
       {
         "id": "pw_0000",
@@ -5290,29 +5458,30 @@
       {
         "a": "pw_0116",
         "b": "pw_0128",
-        "length": 141.68,
+        "length": 182.38,
         "points": [
           [
             1795.2,
             1138.56
           ],
           [
-            1783.68,
-            1134.72
+            1702.86,
+            1139.24
           ],
           [
-            1704.96,
-            1138.56
+            1677.14,
+            1124.95
           ],
           [
-            1701.12,
-            1169.28
+            1666.67,
+            1144.0
           ],
           [
             1683.84,
             1178.88
           ]
-        ]
+        ],
+        "stairs": false
       },
       {
         "a": "pw_0116",
@@ -5332,37 +5501,26 @@
       {
         "a": "pw_0116",
         "b": "pw_0251",
-        "length": 396.4,
+        "length": 393.62,
         "points": [
           [
             1795.2,
             1138.56
           ],
           [
-            1800.96,
-            1175.04
+            1794.29,
+            1478.29
           ],
           [
-            1795.2,
-            1221.12
-          ],
-          [
-            1800.96,
-            1322.88
-          ],
-          [
-            1793.28,
-            1382.4
-          ],
-          [
-            1802.88,
-            1478.4
+            1793.33,
+            1502.1
           ],
           [
             1793.28,
             1532.16
           ]
-        ]
+        ],
+        "stairs": false
       },
       {
         "a": "pw_0118",
@@ -10173,6 +10331,34 @@
           ]
         ],
         "stairs": false
+      },
+      {
+        "a": "pw_0115",
+        "b": "pw_0116",
+        "length": 181.2,
+        "stairs": false,
+        "points": [
+          [
+            1618.56,
+            1134.72
+          ],
+          [
+            1649.52,
+            1130.67
+          ],
+          [
+            1677.14,
+            1124.95
+          ],
+          [
+            1702.86,
+            1139.24
+          ],
+          [
+            1795.2,
+            1138.56
+          ]
+        ]
       }
     ],
     "links": [
@@ -10665,6 +10851,111 @@
         "room": "gf_toilet_09",
         "vertex": "pw_0232",
         "length": 74.16
+      },
+      {
+        "room": "gf_annex_w1",
+        "vertex": "pw_0116",
+        "length": 70.5
+      },
+      {
+        "room": "gf_annex_e1",
+        "vertex": "pw_0116",
+        "length": 69.33
+      },
+      {
+        "room": "gf_annex_w2",
+        "vertex": "pw_0116",
+        "length": 143.97
+      },
+      {
+        "room": "gf_annex_e2",
+        "vertex": "pw_0116",
+        "length": 143.4
+      },
+      {
+        "room": "gf_annex_w3",
+        "vertex": "pw_0116",
+        "length": 221.52
+      },
+      {
+        "room": "gf_annex_e3",
+        "vertex": "pw_0116",
+        "length": 221.15
+      },
+      {
+        "room": "gf_annex_w4",
+        "vertex": "pw_0116",
+        "length": 302.24
+      },
+      {
+        "room": "gf_annex_e4",
+        "vertex": "pw_0116",
+        "length": 301.97
+      },
+      {
+        "room": "gf_annex_wc",
+        "vertex": "pw_0116",
+        "length": 38.33
+      },
+      {
+        "room": "gf_annex_hall",
+        "vertex": "pw_0116",
+        "length": 177.15
+      },
+      {
+        "room": "gf_stairs_11",
+        "vertex": "pw_0116",
+        "length": 57.54
+      },
+      {
+        "room": "gf_stairs_12",
+        "vertex": "pw_0251",
+        "length": 53.31
+      },
+      {
+        "room": "gf_stairs_10",
+        "vertex": "pw_0189",
+        "length": 60.14
+      },
+      {
+        "room": "gf_library_office_1",
+        "vertex": "pw_0195",
+        "length": 111.8
+      },
+      {
+        "room": "gf_library_office_2",
+        "vertex": "pw_0195",
+        "length": 83.34
+      },
+      {
+        "room": "gf_library_office_3",
+        "vertex": "pw_0195",
+        "length": 56.19
+      },
+      {
+        "room": "gf_library_office_4",
+        "vertex": "pw_0195",
+        "length": 33.65
+      },
+      {
+        "room": "gf_library_office_5",
+        "vertex": "pw_0195",
+        "length": 29.51
+      },
+      {
+        "room": "gf_library_office_6",
+        "vertex": "pw_0195",
+        "length": 48.72
+      },
+      {
+        "room": "gf_library_office_7",
+        "vertex": "pw_0195",
+        "length": 75.1
+      },
+      {
+        "room": "gf_library_office_8",
+        "vertex": "pw_0195",
+        "length": 103.3
       }
     ]
   },
@@ -10824,6 +11115,174 @@
       "room": "gf_classroom_09",
       "sheet_x": 1455.24,
       "sheet_y": 993.52
+    },
+    {
+      "id": "entry_annex_w1",
+      "room": "gf_annex_w1",
+      "sheet_x": 1782.86,
+      "sheet_y": 1221.14
+    },
+    {
+      "id": "entry_annex_e1",
+      "room": "gf_annex_e1",
+      "sheet_x": 1805.71,
+      "sheet_y": 1221.14
+    },
+    {
+      "id": "entry_annex_w2",
+      "room": "gf_annex_w2",
+      "sheet_x": 1782.86,
+      "sheet_y": 1303.05
+    },
+    {
+      "id": "entry_annex_e2",
+      "room": "gf_annex_e2",
+      "sheet_x": 1805.71,
+      "sheet_y": 1303.05
+    },
+    {
+      "id": "entry_annex_w3",
+      "room": "gf_annex_w3",
+      "sheet_x": 1782.86,
+      "sheet_y": 1383.05
+    },
+    {
+      "id": "entry_annex_e3",
+      "room": "gf_annex_e3",
+      "sheet_x": 1805.71,
+      "sheet_y": 1383.05
+    },
+    {
+      "id": "entry_annex_w4",
+      "room": "gf_annex_w4",
+      "sheet_x": 1782.86,
+      "sheet_y": 1464.95
+    },
+    {
+      "id": "entry_annex_e4",
+      "room": "gf_annex_e4",
+      "sheet_x": 1805.71,
+      "sheet_y": 1464.95
+    },
+    {
+      "id": "entry_annex_wc",
+      "room": "gf_annex_wc",
+      "sheet_x": 1799.05,
+      "sheet_y": 1128.76
+    },
+    {
+      "id": "entry_annex_hall",
+      "room": "gf_annex_hall",
+      "sheet_x": 1794.29,
+      "sheet_y": 1315.43
+    },
+    {
+      "id": "entry_stairs_11",
+      "room": "gf_stairs_11",
+      "sheet_x": 1758.1,
+      "sheet_y": 1126.86
+    },
+    {
+      "id": "entry_stairs_12",
+      "room": "gf_stairs_12",
+      "sheet_x": 1806.67,
+      "sheet_y": 1490.67
+    },
+    {
+      "id": "entry_stairs_10",
+      "room": "gf_stairs_10",
+      "sheet_x": 766.67,
+      "sheet_y": 1392.57
+    },
+    {
+      "id": "entry_library_office_1",
+      "room": "gf_library_office_1",
+      "sheet_x": 782.86,
+      "sheet_y": 1368.76
+    },
+    {
+      "id": "entry_library_office_2",
+      "room": "gf_library_office_2",
+      "sheet_x": 808.57,
+      "sheet_y": 1383.62
+    },
+    {
+      "id": "entry_library_office_3",
+      "room": "gf_library_office_3",
+      "sheet_x": 834.29,
+      "sheet_y": 1398.48
+    },
+    {
+      "id": "entry_library_office_4",
+      "room": "gf_library_office_4",
+      "sheet_x": 860.0,
+      "sheet_y": 1413.33
+    },
+    {
+      "id": "entry_library_office_5",
+      "room": "gf_library_office_5",
+      "sheet_x": 885.71,
+      "sheet_y": 1428.19
+    },
+    {
+      "id": "entry_library_office_6",
+      "room": "gf_library_office_6",
+      "sheet_x": 911.43,
+      "sheet_y": 1443.05
+    },
+    {
+      "id": "entry_library_office_7",
+      "room": "gf_library_office_7",
+      "sheet_x": 937.14,
+      "sheet_y": 1457.9
+    },
+    {
+      "id": "entry_library_office_8",
+      "room": "gf_library_office_8",
+      "sheet_x": 962.86,
+      "sheet_y": 1472.76
+    },
+    {
+      "id": "entry_hall_02",
+      "room": "gf_hall_02",
+      "sheet_x": 820.95,
+      "sheet_y": 1424.0
+    },
+    {
+      "id": "entry_hall_03",
+      "room": "gf_hall_03",
+      "sheet_x": 887.62,
+      "sheet_y": 1462.1
+    },
+    {
+      "id": "entry_hall_01",
+      "room": "gf_hall_01",
+      "sheet_x": 1642.86,
+      "sheet_y": 1097.33
+    },
+    {
+      "id": "entry_lab_01",
+      "room": "gf_lab_01",
+      "sheet_x": 1140.95,
+      "sheet_y": 755.43
+    },
+    {
+      "id": "entry_lab_02",
+      "room": "gf_lab_02",
+      "sheet_x": 1006.67,
+      "sheet_y": 784.0
+    },
+    {
+      "id": "entry_office_09",
+      "room": "gf_office_09",
+      "sheet_x": 1319.05,
+      "sheet_y": 1562.1
+    },
+    {
+      "id": "entry_stairs_09",
+      "room": "gf_stairs_09",
+      "sheet_x": 1202.86,
+      "sheet_y": 1544.0
     }
   ]
 }

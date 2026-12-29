@@ -1,6 +1,6 @@
 # AICC · January FYP handoff
 
-**Target demonstration** — 5 January 2027 · **Budget** — PKR 0 · **Android demo** — 1.1.0+2
+**Target demonstration** — 5 January 2027 · **Budget** — PKR 0 · **Android demo** — 1.2.0+3
 
 The Flutter client uses [our Render service](https://aicc-data-service.onrender.com/health) and Firebase. The service is a university data simulator. LGU has supplied no live API. Use demo records only. The active academic catalog covers four semesters. The independent mobile project stores accounts, chat sessions and messages.
 
@@ -21,7 +21,23 @@ flutter run
 
 Local checks used Flutter 3.47.2 and Dart 3.13.2. Run `flutter build apk --release` from the Flutter folder to create `build/app/outputs/flutter-apk/app-release.apk`. The project currently signs Android release builds with a development key. Use this build for the demo. A different computer may sign with a different key. Keep the original installation and local map edits backed up before changing builds.
 
-The default address in `aicc/lib/core/api_config.dart` points to Render. A custom address saved at login takes precedence. A cold start on the free instance can take a while. Open the health link before the demonstration and expect status ok and version 0.5.0. The [admin page](https://aicc-data-service.onrender.com/admin/) requires separate access.
+The default address in `aicc/lib/core/api_config.dart` points to Render. A custom address saved at login takes precedence. A cold start on the free instance can take a while. Open the health link before the demonstration and expect status ok and version 0.6.0. The [admin page](https://aicc-data-service.onrender.com/admin/) requires separate access.
+
+## Three-floor map and API
+
+[Open the interactive map](https://aicc-data-service.onrender.com/navigation/). Select a start and destination, or search for a place. Follow the blue arrows and use the floor button when you reach a stairwell. On Ground → Second, the First-floor view shows the intermediate landing. Use Fit floor to see all corridors and zoom in for more labels. The Android app includes the same routing data and works without network access once Navigation Mode opens.
+
+There are 119 Ground, 70 First and 70 Second locations. Names such as “Classroom B east 2” describe a position on the plan. Verify them with actual signs. Some doors, corridors and accessible links need a walk-through. The nine matched stair cores include the library and both east-wing landings. The app avoids inventing a lift connection.
+
+The uploaded FastAPI navigation design is adapted in [navigation.py](aicc-data-service/app/routers/navigation.py). The server reads an exported graph instead of requiring a separate PostgreSQL service. It exposes no additional write endpoint. GET /navigation/locations lists stable place IDs and numerical IDs for this graph version. GET /navigation/plan supplies the floor drawings’ path geometry. POST /navigation/path accepts the original start_id and end_id and the optional step_free flag. Each point has a floor. Always draw the returned legs separately. Coordinates are local to their floor.
+
+```powershell
+$api = 'https://aicc-data-service.onrender.com/navigation'
+$route = Invoke-RestMethod -Uri "$api/path" -Method Post -ContentType 'application/json' -Body '{"start_id":"gf_gate_02","end_id":"f2_computer"}'
+$route.legs | Select-Object floor, from, to, directions
+```
+
+After editing the ground JSON or Dart atlas, run `flutter test tool/export_navigation.dart` from the Flutter folder. Commit the refreshed `aicc-data-service/data/navigation.json` with the mobile changes and rerun both suites. Local admin drafts never enter this export.
 
 ## What to demonstrate
 
@@ -58,7 +74,7 @@ The health check, handbook tests and text questions work without a service accou
 
 ## Partner priorities before January 5
 
-- Walk Gate 3 to the library and both computer labs. Check both sides of Block B and the six matching stair cores. Record the floor, start, destination, first incorrect turn and a marked-up sketch. Check that the level and direction are correct in reverse.
+- Walk Gate 3 to the library and both computer labs. Check both sides of Block B and the nine mapped stair cores. Record the floor, start, destination, first incorrect turn and a marked-up sketch. Check that the level and direction are correct in reverse.
 - The architectural sheets 4–6 supplied the geometry. Upper floors cover selected connected wings. Classroom labels are positional. Verify official room numbers, doors, closures, accessible alternatives and any detached wings before extending coverage. Distances approximate horizontal travel. This is a route preview without live indoor positioning. No lift or third floor was assumed.
 - The local admin mapping draft overrides the bundled ground map. Use a clean test device to check the new layout. Preserve custom work before using “Restore original map”, which clears that device’s draft.
 - On two separate test accounts check sign-in, chat resume and deletion, document links, record isolation, microphone permissions and offline behavior. Verify Firestore rules and backend authorization before any real student use. Academic routes are for demo data. Avoid adding private records.

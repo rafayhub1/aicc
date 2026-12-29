@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus directions · AICC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:#173838;background:#eff3f4}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:white;border:1px solid #d4e0df;border-radius:10px;padding:9px 13px;font-weight:600}button:hover{background:#e5f6f0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4fb8a0;outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;height:68px;background:#113c3d;color:white;padding:0 26px}
+header b{font-size:21px;letter-spacing:2px}header span{border-left:1px solid #597676;padding-left:16px}header small{margin-left:auto;color:#cbe9df}
+main{display:grid;grid-template-columns:365px 1fr;height:calc(100dvh - 68px)}
+aside{background:white;padding:23px 22px;overflow:auto;box-shadow:0 0 16px #163e3c12;z-index:1}
+h1{font-size:25px;letter-spacing:-.8px;line-height:1.1;margin:0 0 20px}label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#456668}
+select,input[type=search]{width:100%;min-width:0;border:1px solid #c9d7d7;background:#fafcfc;border-radius:9px;padding:11px;font-size:14px}
+#swap{float:right;font-size:13px;color:#096d62;padding:4px 12px;margin:0 0 0 8px}
+#endlabel{margin-top:13px}
+#options{margin:15px 0;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500}
+input{accent-color:#087a6b}#summary{padding:14px;background:#e8f5f1;color:#135e52;border-radius:12px;font-size:14px;font-weight:700}
+#steps{list-style:none;padding:0;counter-reset:step}#steps button{display:flex;align-items:center;font-size:13px;font-weight:500;gap:12px;border:0;width:100%;text-align:left;padding:8px}
+#steps button::before{content:counter(step);counter-increment:step;display:grid;place-items:center;flex:none;border:1px solid #d4dede;border-radius:50%;height:24px;width:24px;font-size:11px}
+#steps .up{font-weight:700;color:#9e490a;background:#fff5e5}
+#steps .head{margin:17px 0 5px;border-bottom:1px solid #dee7e7;padding-bottom:8px;font-weight:700;color:#416364;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+#steps .current{color:#007361;border-color:#00a38a}
+#notice{font-size:12px;color:#657475}
+section{position:relative;min-width:0;overflow:hidden;background:#ebf1f3}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+nav,#zoom,.legend,#searchBox,#next{position:absolute;box-shadow:0 3px 15px #163f4315}
+nav{top:18px;left:20px;display:flex;gap:3px;background:white;border:1px solid #dbe5e4;padding:4px;border-radius:13px}
+nav button{border:0;font-size:14px;padding:9px 15px}nav button[aria-pressed=true],#next{background:#096b60;color:white}
+#searchBox{right:20px;top:18px;width:min(40%,300px);border-radius:10px}
+#results{position:absolute;z-index:2;width:100%;background:white;max-height:260px;overflow:auto;border-radius:10px;box-shadow:0 6px 15px #0002}
+#results button{font-weight:500;font-size:13px;text-align:left;border:0;border-bottom:1px solid #eef2f3;width:100%}
+#zoom{display:grid;right:18px;bottom:70px;gap:3px;border-radius:10px}
+#zoom button{font-size:19px;padding:6px;width:44px;height:44px}
+.legend{display:flex;gap:14px;align-items:center;bottom:18px;left:18px;background:white;font-size:12px;font-weight:600;padding:10px 14px;border-radius:12px}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+#next{right:18px;bottom:18px;font-size:14px;border:0}
+@media(max-width:1050px){#searchBox{top:80px;left:20px;width:260px}.legend{bottom:68px;left:12px}.legend span:last-child{display:none}}
+@media(max-width:760px){header{height:48px;padding:0 14px;font-size:13px}header small{display:none}main{display:flex;flex-direction:column;height:auto}section{height:56dvh;min-height:365px;order:-1}aside{padding:18px;overflow:visible}nav{top:10px;left:10px}nav button{font-size:12px;padding:8px 12px}#searchBox{left:10px;top:62px;width:220px}#zoom{right:10px;bottom:58px}.legend{display:none}#next{bottom:10px;right:10px}h1{font-size:20px;margin:0 0 12px}#notice{margin-bottom:40px}}
+</style></head>
+<body>
+<header><b>AICC</b><span>Campus navigation</span><small>LGU · Three-floor preview</small></header>
+<main>
+<aside>
+<button id="swap" title="Reverse route">⇅ Reverse</button><h1>Directions</h1>
+<label for="from">Starting point</label><select id="from"></select>
+<label id="endlabel" for="to">Destination</label><select id="to"></select>
+<label id="options"><input type="checkbox" id="flat"> Avoid mapped stairs</label>
+<div id="summary" role="status">Loading the campus map…</div>
+<ol id="steps"></ol>
+<p id="notice">Preview based on architectural drawings. Room numbers are positional labels. Distances exclude stairs. Check access and directions on site.</p>
+</aside>
+<section>
+<canvas id="map" aria-label="Floor map. Select a place to change destination, or use the directions menus."></canvas>
+<nav aria-label="Floor"><button>Ground</button><button>First</button><button>Second</button></nav>
+<div id="searchBox"><input id="search" type="search" aria-label="Find a destination" placeholder="Search rooms or stairs…"><div id="results"></div></div>
+<div id="zoom"><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Fit route" title="Fit route">◎</button><button aria-label="Fit floor" title="Fit floor">⛶</button></div>
+<div class="legend"><span style="--c:#087a5e">Start</span><span style="--c:#1956c1">Route</span><span style="--c:#c06312">Stairs</span><span style="--c:#8a4d86">Room</span></div>
+<button id="next" hidden></button>
+</section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), el=tag=>document.createElement(tag);
+const map=$('map'),ctx=map.getContext('2d'),tabs=[...document.querySelectorAll('nav button')];
+const start=$('from'),end=$('to'),buttons=document.querySelectorAll('#zoom button');
+let floors,paths,places,byId,level=0,legs=[],hits=[],k=1,tx=0,ty=0,w=0,h=0,serial=0;
+function nodeXY(n){return [n.x,n.y]}
+function project([x,y]){return [x*k+tx,y*k+ty]}
+function fit(whole=false){
+ if(!places)return;
+ let leg=legs.find(l=>l.floor===level);
+ let pts=leg&&!whole?[...leg.points,nodeXY(byId[leg.from]),nodeXY(byId[leg.to])]:places.filter(p=>p.floor===level).map(nodeXY);
+ let x=pts.map(p=>p[0]),y=pts.map(p=>p[1]),l=Math.min(...x),r=Math.max(...x),top=Math.min(...y),bottom=Math.max(...y);
+ const pad=w<600?60:130,head=w<700?122:92;
+ k=Math.min(3,Math.max(.05,(w-pad)/(r-l||1)),Math.max(.05,(h-head-86)/(bottom-top||1)));
+ tx=w/2-12-(l+r)*k/2;ty=(h+head-70)/2-(top+bottom)*k/2;draw();
+}
+function resize(){
+ w=map.clientWidth;h=map.clientHeight;
+ let ratio=Math.min(2,devicePixelRatio||1);
+ map.width=w*ratio;map.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);fit()
+}
+function line(points,color,width){
+ ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function dot(x,y,r,fill){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()
+}
+function rect(x,y,width,height,r,fill,stroke){
+ ctx.beginPath();ctx.roundRect(x,y,width,height,r);ctx.fillStyle=fill;ctx.fill();
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
+}
+function floorRooms(){
+ const box=(x,y,a,b,rot=0,fill='#d3e2ee')=>{
+  ctx.save();ctx.translate(...project(level?[(x-105)/1.05,(y-340)/1.05]:[x/1.05+540,y/1.05+204]));
+  ctx.rotate(rot*Math.PI/180);rect(0,0,a*k/1.05,b*k/1.05,2,fill,'#aac1d1');ctx.restore();
+ };
+ const shift=level===1?0:29;
+ for(let i=0;i<5;i++){
+  box(748+shift+62*i,585+36*i,70,60,30);
+  if(i<4)box(784+shift+62*i,675+36*i,70,58,30);
+  for(let x of [853,917])box(x+shift,970+i*72,62,70)
+ }
+ for(let i=0;i<4;i++)for(let x of [1209,1301])box(x+shift,998+i*85,66,83);
+ for(let i=0;i<8;i++)box(231+shift+27*i,1180+i*15.6,30,36,30,'#dfd9ed');
+ for(let i=0;i<2;i++)box(224+shift+79*i,1254+i*46,89,127,30,'#c7e2dc');
+ box(468+shift,510,66,137,30,'#bce2dd');box(562+shift,469,158,79,30,'#bce2dd');
+ box(1118+shift,799,137,111,30,'#c7e2dc');box(881+shift,858,89,48,0,'#c4dfc7');
+ if(level){
+  box(688,1408,151,62,0,'#bce2dd');box(385,1408,166,55,0,'#c7e2dc');
+  let boundaries=[496,534,587,619,650,703,742];
+  boundaries.slice(0,6).forEach((x,i)=>box(x,1323,boundaries[i+1]-x-1,58,0,'#dfd9ed'))
+ }else{
+  for(let i=0;i<6;i++)box(525+41*i,1323,40,58,0,'#dfd9ed');
+  for(let i=0;i<7;i++)box(432+62*i,1408,60,53,0,'#dfd9ed');
+  box(1200,1409,218,180,0,'#c7e2dc')
+ }
+}
+function draw(){
+ if(!places)return;
+ ctx.clearRect(0,0,w,h);ctx.lineJoin=ctx.lineCap='round';hits=[];
+ for(let x=tx%30;x<w;x+=30)for(let y=ty%30;y<h;y+=30)dot(x,y,.85,'#d3dfe4');
+ floorRooms();
+ const net=paths[level].map(ps=>ps.map(project));
+ for(const [color,width] of [['#c1d0d9',Math.max(4,11*k)],['#fff',Math.max(2,11*k-2)],['#94adbf',1.3]])for(const p of net)line(p,color,width);
+ const leg=legs.find(l=>l.floor===level);
+ const routeSpace=[];
+ if(leg){
+   const ps=leg.points.map(project);line(ps,'white',11);line(ps,'#1956c1',7);
+   let gap=26;
+   for(let i=1;i<ps.length;i++){
+    let [x,y]=ps[i-1],dx=ps[i][0]-x,dy=ps[i][1]-y,len=Math.hypot(dx,dy);
+    // Protect the walking line from labels, including between arrow heads.
+    for(let t=0;t<len;t+=8)routeSpace.push([x+dx*t/len-4,y+dy*t/len-4,8,8]);
+    while(len>0&&gap<len){ctx.save();ctx.translate(x+dx*gap/len,y+dy*gap/len);ctx.rotate(Math.atan2(dy,dx));line([[-3,-2],[1,0],[-3,2]],'white',1.8);ctx.restore();gap+=51}
+    gap-=len
+   }
+ }
+ const score=p=>p.id===leg?.from||p.id===leg?.to?0:p.kind==='stairs'?1:['lab','gate','hall','library'].includes(p.kind)?2:3;
+ const pts=places.filter(p=>p.floor===level).sort((a,b)=>score(a)-score(b));
+ const used=[...document.querySelectorAll('nav,#zoom,.legend,#next,#searchBox')].filter(e=>e.offsetWidth).map(e=>[e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight]);
+ for(const p of [...pts].reverse()){
+   const [x,y]=project(nodeXY(p)),active=score(p)===0;
+   const color=p.id===leg?.from?'#087a5e':p.id===leg?.to?'#1956c1':p.kind==='stairs'?'#c06312':'#8a4d86';
+   dot(x,y,active?9:4.7,'white');dot(x,y,active?7:3.2,color);
+   hits.push({x:x-6,y:y-6,a:12,b:12,p})
+ }
+ for(const p of pts){
+   const [x,y]=project(nodeXY(p)),active=score(p)===0;
+   if(x<0||x>w||y<0||y>h)continue;
+   ctx.font=(active?'bold 13':'600 12')+'px system-ui';
+   const text=p.label, a=ctx.measureText(text).width+16,b=24;
+   const color=p.id===leg?.from?'#087a5e':'#1956c1';
+   const offsets=[[x-a/2,y-35],[x-a/2,y+11],[x+11,y-12],[x-11-a,y-12],[x-a-6,y-30],[x+6,y-30],[x-a-6,y+7],[x+6,y+7]];
+   for(const [j,[xx,yy]] of (active?[...offsets,...offsets]:offsets).entries()){
+    let left=Math.min(w-a-4,Math.max(4,xx)),top=yy;
+    const overlaps=([u,v,c,d])=>left<u+c+3&&left+a+3>u&&top<v+d+3&&top+b+3>v;
+    if(top<4||top+b>h||used.some(overlaps)||(j<offsets.length&&routeSpace.some(overlaps)))continue;
+    used.push([left,top,a,b]);hits.push({x:left,y:top,a,b,p});
+    rect(left,top,a,b,7,active?color:'#ffffffef',active?'white':'#c4d3dd');
+    ctx.fillStyle=active?'white':p.kind==='stairs'?'#9a4908':'#294955';ctx.textBaseline='middle';ctx.fillText(text,left+8,top+12);break
+   }
+ }
+}
+function show(f){
+ level=f;tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===level));
+ document.querySelectorAll('#steps .head').forEach(t=>t.classList.toggle('current',Number(t.dataset.level)===level));
+ const index=legs.findIndex(l=>l.floor===f),next=legs[index+1];
+ $('next').hidden=!legs.length||(!next&&index===0);
+ $('next').textContent=index<0||!next?'Return to '+floors[legs[0]?.floor]:(next.floor>level?'↑ Up to ':'↓ Down to ')+floors[next.floor];
+ $('next').onclick=()=>show((next||legs[0]).floor);
+ const current=document.querySelector('#steps .current');
+ if(current && innerWidth>760){
+   const panel=document.querySelector('aside');
+   if(index===0)panel.scrollTop=0;
+   else if(current.getBoundingClientRect().top>innerHeight-145 || current.getBoundingClientRect().top<90){
+     panel.scrollTop+=current.getBoundingClientRect().top-120;
+   }
+ }
+ fit()
+}
+async function route(){
+ const ticket=++serial;
+ $('summary').textContent='Finding a path…';$('steps').replaceChildren();legs=[];show(byId[start.value].floor);
+ try{
+ const res=await fetch('/navigation/path',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({start_id:start.value,end_id:end.value,step_free:$('flat').checked})});
+ const answer=await res.json();
+ if(ticket!==serial)return;
+ if(!res.ok)throw Error(res.status===404&&$('flat').checked?'No verified step-free route here. Choose another destination or change the stairs setting.':'No mapped path found.');
+ legs=answer.legs;
+ $('summary').textContent='≈ '+Math.round(answer.horizontal_meters)+' m walking  ·  '+legs.map(l=>floors[l.floor]).join(' → ');
+ for(const leg of legs){
+   const item=el('li');item.className='head';item.dataset.level=leg.floor;item.textContent=floors[leg.floor]+' floor'+(leg.from===leg.to&&legs.length>1?' · Stair landing':'');$('steps').append(item);
+   for(const text of leg.directions){
+    const row=el('li'),b=el('button');b.textContent=text;
+    if(text.startsWith('Take '))b.className='up';
+    b.onclick=()=>{show(leg.floor);map.scrollIntoView({block:'nearest'})};
+    row.append(b);$('steps').append(row)
+   }
+ }
+ show(legs[0].floor)
+ }catch(e){if(ticket===serial)$('summary').textContent=e.message||'Route unavailable. Please retry.'}
+}
+function pick(p){
+ end.value=p.id;$('search').value='';$('results').replaceChildren();route()
+}
+function search(){
+ const q=$('search').value.toLowerCase().trim().split(/\s+/);
+ $('results').replaceChildren();
+ if(!q[0])return;
+ const matches=places.filter(p=>q.every(s=>(floors[p.floor]+' floor '+p.name+' '+p.zone+' '+p.label).toLowerCase().includes(s)));
+ for(const p of matches.slice(0,40)){
+  const b=el('button');b.textContent=floors[p.floor]+' · '+p.label;b.onclick=()=>pick(p);$('results').append(b)
+ }
+ if(!matches.length)$('results').textContent='No matching places'
+}
+function zoom(r,x=w/2,y=h/2){
+ const factor=Math.min(10,Math.max(.05,k*r))/k;
+ k*=factor;tx=x-(x-tx)*factor;ty=y-(y-ty)*factor;draw()
+}
+async function init(){
+ const response=await fetch('/navigation/plan');
+ if(!response.ok)throw Error('Could not load floor data.');
+ const data=await response.json();floors=data.floors;paths=data.geometry;places=data.locations;
+ byId=Object.fromEntries(places.map(p=>[p.id,p]));
+ for(const p of places){
+  p.label=p.name.split(' · L')[0];
+  if(places.some(n=>n.floor===p.floor&&n.name===p.name&&n!==p)){
+   p.label+=' '+Number(p.id.split('_').pop())+' · '+p.zone.replaceAll('_',' ')
+  }
+ }
+ places.sort((a,b)=>a.floor-b.floor||a.label.localeCompare(b.label));
+ for(const f of [start,end])for(const p of places)f.add(new Option(floors[p.floor]+' · '+p.label,p.id));
+ start.value='gf_gate_02';end.value='f2_computer';
+ start.onchange=end.onchange=$('flat').onchange=route;
+ $('swap').onclick=()=>{const tmp=end.value;end.value=start.value;start.value=tmp;route()};
+ $('search').oninput=search;
+ $('search').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape')$('results').replaceChildren()};
+ document.addEventListener('click',e=>{if(!$('searchBox').contains(e.target))$('results').replaceChildren()});
+ tabs.forEach((t,i)=>t.onclick=()=>show(i));
+ buttons[0].onclick=()=>zoom(1.4);buttons[1].onclick=()=>zoom(1/1.4);
+ buttons[2].onclick=()=>fit();buttons[3].onclick=()=>fit(true);
+ let drag=null;
+ map.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.16:1/1.16,e.offsetX,e.offsetY)};
+ map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag={x:e.offsetX,y:e.offsetY,tx,ty}};
+ map.onpointermove=e=>{if(!drag)return;tx=drag.tx+e.offsetX-drag.x;ty=drag.ty+e.offsetY-drag.y;draw()};
+ map.onpointercancel=()=>{drag=null};
+ map.onpointerup=e=>{
+   if(!drag)return;
+   if(Math.hypot(e.offsetX-drag.x,e.offsetY-drag.y)<6){
+    const target=[...hits].reverse().find(({x,y,a,b})=>e.offsetX>=x&&e.offsetX<=x+a&&e.offsetY>=y&&e.offsetY<=y+b);
+    if(target)pick(target.p)
+   }
+   drag=null
+ };
+ new ResizeObserver(resize).observe(map);resize();await route()
+}
+init().catch(e=>{$('summary').textContent=e.message});
+</script></body></html>

@@ -23,6 +23,7 @@ from app.routers import (
     courses,
     docs_pages,
     documents,
+    navigation,
     notifications,
     places,
     stats,
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="AICC Dummy Data Service", version="0.5.0", lifespan=lifespan)
+app = FastAPI(title="AICC Dummy Data Service", version="0.6.0", lifespan=lifespan)
 
 app.include_router(admin.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
@@ -66,6 +67,7 @@ app.include_router(notifications.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(places.router, prefix="/api")
+app.include_router(navigation.router)
 app.include_router(docs_pages.router)
 
 

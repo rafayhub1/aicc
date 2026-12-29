@@ -14,9 +14,11 @@ void main() {
     final sheet = await GroundSheet.load();
     final route = sheet.shortest('gf_lab_02', 'gf_office_09');
     expect(route, isNotNull);
-    expect(route!.length, 1225.75);
-    expect(route.points.first.x, closeTo(983.73, 0.01));
-    expect(route.points.last.y, closeTo(1582.19, 0.01));
+    // The old 170 m path started behind the building. Verify the
+    // actual chemistry door and the principal office entrance.
+    expect(route!.length, closeTo(1190.04, .01));
+    expect(route.points.first.x, closeTo(1006.67, 0.01));
+    expect(route.points.last.y, closeTo(1562.10, 0.01));
   });
 
   test(
@@ -29,7 +31,15 @@ void main() {
         final route = atlas.route('gf_gate_02', node.id);
         expect(route, isNotNull, reason: node.id);
         if (atlas.levels[node.id] != 0) {
-          expect(route!.legs.length, 2);
+          expect(route!.legs.map((leg) => leg.level), [
+            0,
+            1,
+            if (atlas.levels[node.id] == 2) 2,
+          ]);
+          if (route.legs.length == 3) {
+            expect(route.legs[1].from.id, route.legs[1].to.id);
+            expect(route.legs[1].path.length, 0);
+          }
           expect(
             route.legs.first.to.id.split('_').last,
             route.legs.last.from.id.split('_').last,
@@ -85,11 +95,27 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('place-gf_gate_02')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Via '), findsOneWidget);
+    await tester.tap(find.byKey(const Key('next-floor')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Stay on stairs'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('next-floor')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Destination floor'), findsOneWidget);
     await tester.tap(find.byTooltip('Reverse route'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('nav-directions')), findsOneWidget);
     await tester.tap(find.byKey(const Key('nav-directions')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.textContaining('stairs down').first,
+      140,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .last,
+    );
     expect(find.textContaining('stairs down'), findsWidgets);
   });
 
@@ -191,6 +217,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Shortest path · about 170 meters'), findsOneWidget);
+    expect(find.text('Shortest path · about 165 meters'), findsOneWidget);
   });
 }

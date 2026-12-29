@@ -351,6 +351,48 @@ class GroundSheet {
     return options;
   }
 
+  /// Serialize the same split edges and doorway links used by on-device A*.
+  /// The export tool accepts only the bundled map, never a user's draft.
+  Map<String, dynamic> exportNetwork() {
+    return {
+      'width': pageWidth,
+      'height': pageHeight,
+      'scale': _scale,
+      'vertices': {
+        for (final e in _positions.entries) e.key: [e.value.x, e.value.y],
+      },
+      'edges': [
+        for (final e in _graph.entries)
+          for (final hop in e.value)
+            if (e.key.compareTo(hop.to) < 0)
+              [
+                e.key,
+                hop.to,
+                hop.length,
+                hop.stairs,
+                [
+                  for (final p in hop.points) [p.x, p.y],
+                ],
+              ],
+      ],
+      'places': [
+        for (final node in nodes)
+          {
+            'id': node.id,
+            'name': node.name,
+            'kind': node.kind,
+            'zone': node.zone,
+            'x': node.x,
+            'y': node.y,
+            'access': [
+              for (final a in _access(node).entries)
+                [a.key, a.value.cost, a.value.point.x, a.value.point.y],
+            ],
+          },
+      ],
+    };
+  }
+
   double _straightLine(String fromId, String toId) {
     final from = _positions[fromId];
     final to = _positions[toId];

@@ -111,6 +111,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   void _showLevel(int level) {
     _stopFling();
     _level = level;
+    _labelHits.clear();
     _fitted = false;
     _moved = false;
   }
@@ -119,7 +120,8 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   SheetProjection _projection = SheetProjection.flat;
   bool _accessible = false;
   bool? _showNodesOverride;
-  bool _showNetwork = false;
+  bool _showNetwork = true;
+  final _labelHits = <String, Rect>{};
   bool _showColor = true;
   double _yaw = -28 * math.pi / 180;
   double _pitch = 52 * math.pi / 180;
@@ -261,12 +263,29 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     _scale = 1;
     _panX = 0;
     _panY = 0;
-    final corners = [
-      Offset.zero,
-      Offset(image.width.toDouble(), 0),
-      Offset(image.width.toDouble(), image.height.toDouble()),
-      Offset(0, image.height.toDouble()),
-    ];
+    final active = _trip?.at(_level);
+    final sheet = _sheet!;
+    final focus = active == null
+        ? null
+        : [
+            for (final p in active.path.points)
+              Offset(
+                p.x / sheet.pageWidth * image.width,
+                p.y / sheet.pageHeight * image.height,
+              ),
+            _toPixel(active.from),
+            _toPixel(active.to),
+          ];
+    final corners =
+        focus ??
+        (_level == 0 && sheet.nodes.isNotEmpty
+            ? [for (final node in sheet.nodes) _toPixel(node)]
+            : [
+                Offset.zero,
+                Offset(image.width.toDouble(), 0),
+                Offset(image.width.toDouble(), image.height.toDouble()),
+                Offset(0, image.height.toDouble()),
+              ]);
     final projected = [
       for (final corner in corners) _project(corner.dx, corner.dy, 0),
     ];
@@ -276,12 +295,13 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     final maxY = projected.map((p) => p.dy).reduce(math.max);
     final width = math.max(1.0, maxX - minX);
     final height = math.max(1.0, maxY - minY);
-    final padding = _projection == SheetProjection.solid ? 0.0 : 32.0;
-    _scale = math.min(
-      (size.width - padding) / width,
-      (size.height - padding) / height,
-    );
-    if (_projection == SheetProjection.solid) _scale *= 1.85;
+    final padding = active == null ? 32.0 : 90.0;
+    _scale = math
+        .min(
+          (size.width - padding - 48) / width,
+          (size.height - padding) / height,
+        )
+        .clamp(.05, active == null ? 2.0 : 2.4);
     final fitted = [
       for (final corner in corners) _project(corner.dx, corner.dy, 0),
     ];
@@ -290,7 +310,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     final top = fitted.map((p) => p.dy).reduce(math.min);
     final bottom = fitted.map((p) => p.dy).reduce(math.max);
     setState(() {
-      _panX = size.width / 2 - (left + right) / 2;
+      _panX = (size.width - 48) / 2 - (left + right) / 2;
       _panY = size.height / 2 - (top + bottom) / 2;
       _fitted = true;
       _fittedSize = size;
@@ -327,6 +347,9 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   SheetNode? _nodeAt(Offset local) {
     final sheet = _sheet;
     if (sheet == null || _floor == null) return null;
+    for (final entry in _labelHits.entries) {
+      if (entry.value.contains(local)) return sheet.nodeById(entry.key);
+    }
     SheetNode? best;
     var bestDistance = double.infinity;
     for (final node in sheet.nodes) {
@@ -368,6 +391,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     _stopVoice();
     setState(() {
       _selectedId = node.id;
+      _fitted = false;
       if (_fromId == null && _toId != null && _toId != node.id) {
         _fromId = node.id;
       } else if (_fromId == null || _toId != null) {
@@ -463,13 +487,16 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   void _clearRoute() {
     _stopVoice();
     setState(() {
+      _fitted = false;
       _fromId = null;
       _toId = null;
       _selectedId = null;
     });
   }
 
+  final _stepFloors = <int>[];
   List<WalkStep>? _currentSteps() {
+    _stepFloors.clear();
     final trip = _trip;
     if (trip == null) return null;
     final steps = <WalkStep>[];
@@ -477,18 +504,33 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
       final leg = trip.legs[i];
       if (i > 0) {
         final previous = trip.legs[i - 1];
+        _stepFloors.add(leg.level);
         steps.add(
           WalkStep(
             maneuver: WalkManeuver.straight,
             action:
                 'Take the stairs ${leg.level > previous.level ? "up" : "down"} to the ${levelNames[leg.level].toLowerCase()} floor',
-            detail: 'Follow the ${levelNames[leg.level]} map.',
+            detail:
+                'Use ${previous.to.name.split(" · ").first}. ${i < trip.legs.length - 1 ? "Stay in this stairwell." : "Open the ${levelNames[leg.level]} map."}',
             distance: 0,
           ),
         );
       }
       final nodes = _atlas!.floors[leg.level].nodes;
-      if (leg.path.length == 0 && trip.legs.length > 1) continue;
+      if (leg.path.length == 0 && trip.legs.length > 1) {
+        if (i == trip.legs.length - 1) {
+          steps.add(
+            WalkStep(
+              maneuver: WalkManeuver.arrive,
+              action: 'Arrive at ${leg.to.name}',
+              detail: 'You have reached your destination.',
+              distance: 0,
+            ),
+          );
+          _stepFloors.add(leg.level);
+        }
+        continue;
+      }
       final legSteps = walkDirections(
         straightenPath(leg.path.points),
         fromName: placeLabel(leg.from, nodes),
@@ -497,6 +539,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
       if (i + 1 < trip.legs.length && legSteps.isNotEmpty) {
         legSteps.removeLast();
       }
+      _stepFloors.addAll(List.filled(legSteps.length, leg.level));
       steps.addAll(legSteps);
     }
     return steps;
@@ -562,6 +605,11 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
               '${placeLabel(from, _atlas!.nodes)} to ${placeLabel(to, _atlas!.nodes)}',
           summary: '${steps.length} steps · ${walkDistance(route.length)}',
           steps: steps,
+          floors: List.of(_stepFloors),
+          onLevel: (floor) {
+            Navigator.of(context).pop();
+            setState(() => _showLevel(floor));
+          },
           speaking: _speaking,
           onVoice: _toggleVoice,
         );
@@ -858,6 +906,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                 },
                 child: CustomPaint(
                   painter: _SheetPainter(
+                    labelHits: _labelHits,
                     sheet: sheet,
                     floor: floor,
                     projection: _projection,
@@ -911,7 +960,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                   ),
                   MapLayerChoice(
                     id: 'nodes',
-                    label: 'Nodes',
+                    label: 'Places & labels',
                     selected: _nodesVisible,
                   ),
                   MapLayerChoice(
@@ -934,8 +983,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     );
   }
 
-  bool get _nodesVisible =>
-      _showNodesOverride ?? _projection == SheetProjection.solid;
+  bool get _nodesVisible => _showNodesOverride ?? true;
 
   void _chooseLayer(String id) {
     setState(() {
@@ -967,10 +1015,39 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     });
   }
 
+  Widget _floorProgress(CampusRoute route, int index) {
+    final next = index + 1 < route.legs.length ? route.legs[index + 1] : null;
+    final current = index < 0 ? null : route.legs[index];
+    final dest = next ?? route.legs.first;
+    final label = current == null
+        ? 'Return to ${levelNames[dest.level]}'
+        : next == null
+        ? 'Destination floor · Back to start'
+        : '${current.path.length == 0 ? "Stay on stairs" : "Take stairs"} ${next.level > _level ? "up" : "down"} to ${levelNames[next.level]}';
+    return SizedBox(
+      width: double.infinity,
+      child: TextButton.icon(
+        key: const Key('next-floor'),
+        style: TextButton.styleFrom(
+          backgroundColor: AppColors.primary.withValues(alpha: .08),
+          minimumSize: const Size(0, 38),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+        ),
+        onPressed: () => setState(() => _showLevel(dest.level)),
+        icon: Icon(
+          next == null ? Icons.flag_rounded : Icons.stairs_rounded,
+          size: 19,
+        ),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+    );
+  }
+
   Widget _status(AppPalette palette) {
     final from = _atlas?.find(_fromId);
     final to = _atlas?.find(_toId);
     final route = _trip;
+    final index = route?.legs.indexWhere((leg) => leg.level == _level) ?? -1;
     final detail = from == null && to != null
         ? 'To ${placeLabel(to, _atlas!.nodes)}. Choose your start.'
         : from == null
@@ -1011,6 +1088,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                         key: const Key('nav-route'),
                         style: AppTextStyles.body.copyWith(
                           color: palette.muted,
+                          fontSize: 13,
                         ),
                       ),
                     ],
@@ -1019,6 +1097,8 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                 TextButton(onPressed: _clearRoute, child: const Text('Clear')),
               ],
             ),
+            if (route != null && route.legs.length > 1)
+              _floorProgress(route, index),
             if (route != null) ...[
               const SizedBox(height: 8),
               Row(
@@ -1061,6 +1141,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
 
 class _SheetPainter extends CustomPainter {
   const _SheetPainter({
+    required this.labelHits,
     required this.sheet,
     required this.floor,
     required this.projection,
@@ -1079,6 +1160,7 @@ class _SheetPainter extends CustomPainter {
     required this.showColor,
   });
 
+  final Map<String, Rect> labelHits;
   final GroundSheet sheet;
   final ui.Image floor;
   final SheetProjection projection;
@@ -1100,7 +1182,7 @@ class _SheetPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFFD6D3D1),
+      Paint()..color = const Color(0xffedf2f7),
     );
     canvas.save();
     canvas.clipRect(Offset.zero & size);
@@ -1115,8 +1197,8 @@ class _SheetPainter extends CustomPainter {
         _stroke(
           canvas,
           edge.points,
-          edge.stairs ? const Color(0xFFB45309) : const Color(0xFF93C5FD),
-          projection == SheetProjection.solid ? 10 : 3.5,
+          edge.stairs ? const Color(0xFFB45309) : const Color(0x99468aa5),
+          projection == SheetProjection.solid ? 6 : 2.2,
           projection == SheetProjection.solid ? 10 : 2,
         );
       }
@@ -1127,7 +1209,9 @@ class _SheetPainter extends CustomPainter {
       if (projection == SheetProjection.solid) {
         _drawRibbon(canvas, line, 34, 28);
       } else {
-        _stroke(canvas, line, const Color(0xFF1D4ED8), 4.5, 6);
+        _stroke(canvas, line, Colors.white, 11, 6);
+        _stroke(canvas, line, const Color(0xFF1D4ED8), 7.5, 6);
+        _arrows(canvas, line);
       }
     }
     final shown = [
@@ -1145,6 +1229,7 @@ class _SheetPainter extends CustomPainter {
       }
     }
     _drawDoors(canvas);
+    _labels(canvas, size, shown);
     canvas.restore();
   }
 
@@ -1174,7 +1259,7 @@ class _SheetPainter extends CustomPainter {
         1,
       ]),
     );
-    if (showColor) {
+    if (showColor && sheet.pageWidth > 2000) {
       paintCampusColors(
         canvas: canvas,
         sheet: sheet,
@@ -1188,7 +1273,9 @@ class _SheetPainter extends CustomPainter {
       Offset(-floor.width / 2, -floor.height / 2),
       Paint()
         ..filterQuality = FilterQuality.medium
-        ..blendMode = showColor ? BlendMode.multiply : BlendMode.srcOver,
+        ..blendMode = showColor && sheet.pageWidth > 2000
+            ? BlendMode.multiply
+            : BlendMode.srcOver,
     );
     canvas.restore();
   }
@@ -1218,7 +1305,7 @@ class _SheetPainter extends CustomPainter {
         ));
       }
     }
-    if (showColor) {
+    if (showColor && sheet.pageWidth > 2000) {
       paintCampusColors(
         canvas: canvas,
         sheet: sheet,
@@ -1281,7 +1368,9 @@ class _SheetPainter extends CustomPainter {
       source,
       Paint()
         ..filterQuality = FilterQuality.low
-        ..blendMode = showColor ? BlendMode.multiply : BlendMode.srcOver,
+        ..blendMode = showColor && sheet.pageWidth > 2000
+            ? BlendMode.multiply
+            : BlendMode.srcOver,
     );
     canvas.restore();
   }
@@ -1409,7 +1498,11 @@ class _SheetPainter extends CustomPainter {
   void _drawMarker(Canvas canvas, SheetNode node) {
     final center = _projectNode(node, 0);
     final here = node.id == selectedId || node.id == fromId || node.id == toId;
-    final radius = here ? 8.0 : 5.5;
+    final radius = here
+        ? 8.5
+        : scale < .7
+        ? 3.0
+        : 4.6;
     final color = sheetKindColor(node.kind);
     canvas.drawCircle(center, radius, Paint()..color = Colors.white);
     canvas.drawCircle(
@@ -1425,7 +1518,6 @@ class _SheetPainter extends CustomPainter {
         ..strokeWidth = 2.5,
     );
     canvas.drawCircle(center, radius - 2.2, Paint()..color = color);
-    if (here) _label(canvas, node.name, center + const Offset(0, -14));
   }
 
   void _drawBlock(Canvas canvas, SheetNode node) {
@@ -1480,22 +1572,151 @@ class _SheetPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    if (here) _label(canvas, node.name, mark + const Offset(0, -12));
   }
 
-  void _label(Canvas canvas, String text, Offset at) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: const TextStyle(
-          color: Color(0xFF1C1917),
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
+  void _arrows(Canvas canvas, List<SheetPoint> line) {
+    final path = Path();
+    for (var i = 0; i < line.length; i++) {
+      final p = _sheetPixel(line[i]);
+      final at = _project(p.dx, p.dy, 6);
+      if (i == 0) {
+        path.moveTo(at.dx, at.dy);
+      } else {
+        path.lineTo(at.dx, at.dy);
+      }
+    }
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = Colors.white;
+    for (final metric in path.computeMetrics()) {
+      final count = math.max(1, (metric.length / 56).round());
+      for (int i = 0; i < count; i++) {
+        if (metric.length < 23) break;
+        final t = metric.getTangentForOffset(metric.length * (i + .5) / count);
+        if (t == null) continue;
+        canvas.save();
+        canvas.translate(t.position.dx, t.position.dy);
+        canvas.rotate(t.angle);
+        canvas.drawPath(
+          Path()
+            ..moveTo(-3, -2.5)
+            ..lineTo(1, 0)
+            ..lineTo(-3, 2.5),
+          paint,
+        );
+        canvas.restore();
+      }
+    }
+  }
+
+  // Candidate labels are placed in screen space so zoom and tilt never
+  // shrink text. Important stops win collisions. A label is also a tap target.
+  void _labels(Canvas canvas, Size size, List<SheetNode> nodes) {
+    labelHits.clear();
+    final priority = [fromId, toId, selectedId];
+    final order = [
+      'stairs',
+      'gate',
+      'lab',
+      'library',
+      'hall',
+      'office',
+      'classroom',
+    ];
+    int rank(SheetNode n) {
+      if (priority.contains(n.id)) return -10 + priority.indexOf(n.id);
+      final i = order.indexOf(n.kind);
+      return i < 0 ? 10 : i;
+    }
+
+    final sorted = [...nodes]
+      ..sort((a, b) {
+        final r = rank(a).compareTo(rank(b));
+        return r == 0 ? a.id.compareTo(b.id) : r;
+      });
+    final used = <Rect>[Rect.fromLTWH(size.width - 62, 0, 62, 268)];
+    final viewport = (Offset.zero & size).deflate(3);
+    for (final n in sorted) {
+      final active = priority.contains(n.id);
+      final anchor = _projectNode(
+        n,
+        projection == SheetProjection.flat
+            ? 0
+            : blockHeightFor(n.kind, projection) + 8,
+      );
+      if (!viewport.contains(anchor)) continue;
+      final color = n.id == fromId
+          ? const Color(0xff087458)
+          : n.id == toId
+          ? const Color(0xff1649b9)
+          : sheetKindColor(n.kind);
+      var text = placeLabel(n, sheet.nodes).split(' · L').first;
+      if (!active && route != null && scale < .55) continue;
+      if (!active &&
+          scale < .64 &&
+          !['stairs', 'lab', 'gate', 'library', 'hall'].contains(n.kind)) {
+        continue;
+      }
+      if (!active && n.kind == 'classroom') {
+        text = text.replaceFirst('Classroom ', '');
+      }
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            color: active ? Colors.white : const Color(0xff1e344f),
+            fontSize: active ? 12 : 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(canvas, at - Offset(painter.width / 2, painter.height));
+        textDirection: TextDirection.ltr,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: math.max(40, math.min(size.width - 82, 200)));
+      final width = tp.width + 14, height = tp.height + 7;
+      final x = anchor.dx, y = anchor.dy;
+      for (final pos in [
+        Offset(x - width / 2, y - height - 11),
+        Offset(x - width / 2, y + 11),
+        Offset(x + 11, y - height / 2),
+        Offset(x - width - 11, y - height / 2),
+      ]) {
+        if (size.width < width + 8 || size.height < height + 8) break;
+        final r = Rect.fromLTWH(
+          pos.dx.clamp(4.0, size.width - width - 4),
+          pos.dy.clamp(4.0, size.height - height - 4),
+          width,
+          height,
+        );
+        if (used.any((other) => r.inflate(2).overlaps(other)) ||
+            r.inflate(4).contains(anchor)) {
+          continue;
+        }
+        used.add(r);
+        labelHits[n.id] = r;
+        final rr = RRect.fromRectAndRadius(r, const Radius.circular(6));
+        canvas.drawRRect(
+          rr.shift(const Offset(0, 1)),
+          Paint()..color = const Color(0x230c2848),
+        );
+        canvas.drawRRect(
+          rr,
+          Paint()..color = active ? color : const Color(0xfaffffff),
+        );
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..color = active ? Colors.white : color.withValues(alpha: .48),
+        );
+        tp.paint(canvas, r.topLeft + const Offset(7, 3));
+        break;
+      }
+      tp.dispose();
+    }
   }
 
   Offset _projectNode(SheetNode node, double z) {
@@ -1556,7 +1777,8 @@ class _SheetPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SheetPainter oldDelegate) {
-    return oldDelegate.projection != projection ||
+    return oldDelegate.route != route ||
+        oldDelegate.projection != projection ||
         oldDelegate.yaw != yaw ||
         oldDelegate.pitch != pitch ||
         oldDelegate.scale != scale ||
@@ -1572,6 +1794,12 @@ class _SheetPainter extends CustomPainter {
         oldDelegate.floor != floor;
   }
 }
+
+int nodeLevel(SheetNode n) => n.id.startsWith('f1_')
+    ? 1
+    : n.id.startsWith('f2_')
+    ? 2
+    : 0;
 
 String placeLabel(SheetNode node, List<SheetNode> nodes) {
   final sameName = nodes.where((other) => other.name == node.name).length;
@@ -1603,6 +1831,7 @@ class _PlacePickerDialog extends StatefulWidget {
 
 class _PlacePickerDialogState extends State<_PlacePickerDialog> {
   String _query = '';
+  int? _filter;
 
   @override
   Widget build(BuildContext context) {
@@ -1642,7 +1871,27 @@ class _PlacePickerDialogState extends State<_PlacePickerDialog> {
                 ),
                 onChanged: (value) => setState(() => _query = value.trim()),
               ),
-              const SizedBox(height: 8),
+              SizedBox(
+                height: 46,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (int i = -1; i < 3; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: ChoiceChip(
+                          key: ValueKey('filter-$i'),
+                          visualDensity: VisualDensity.compact,
+                          showCheckmark: false,
+                          label: Text(i < 0 ? 'All' : levelNames[i]),
+                          selected: (_filter ?? -1) == i,
+                          onSelected: (_) =>
+                              setState(() => _filter = i < 0 ? null : i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               Expanded(
                 child: matches.isEmpty
                     ? Center(
@@ -1657,11 +1906,25 @@ class _PlacePickerDialogState extends State<_PlacePickerDialog> {
                         itemCount: matches.length,
                         itemBuilder: (context, index) {
                           final node = matches[index];
+                          final floor = nodeLevel(node);
                           return ListTile(
                             key: ValueKey('place-${node.id}'),
                             selected: node.id == widget.selectedId,
                             title: Text(placeLabel(node, widget.nodes)),
-                            subtitle: Text(node.kind.replaceAll('_', ' ')),
+                            subtitle: Text(
+                              '${levelNames[floor]} floor · ${node.kind.replaceAll("_", " ")}',
+                            ),
+                            leading: CircleAvatar(
+                              backgroundColor: sheetKindColor(node.kind)
+                                  .withValues(alpha: .1),
+                              child: Text(
+                                ['G', '1', '2'][floor],
+                                style: TextStyle(
+                                  color: sheetKindColor(node.kind),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                             onTap: () => Navigator.pop(context, node.id),
                           );
                         },
@@ -1675,11 +1938,14 @@ class _PlacePickerDialogState extends State<_PlacePickerDialog> {
   }
 
   bool _matches(SheetNode node) {
+    final f = nodeLevel(node);
+    if (_filter != null && f != _filter) return false;
     if (_query.isEmpty) return true;
     final haystack =
-        '${placeLabel(node, widget.nodes)} ${node.name} ${node.kind} ${node.zone}'
-            .toLowerCase();
-    return haystack.contains(_query.toLowerCase());
+        '${placeLabel(node, widget.nodes)} ${node.kind} ${node.zone} ${levelNames[f]} floor L$f ${node.id}'
+            .toLowerCase()
+            .replaceAll('_', ' ');
+    return _query.toLowerCase().split(RegExp(r'\s+')).every(haystack.contains);
   }
 }
 
@@ -1688,6 +1954,8 @@ class _DirectionsSheet extends StatelessWidget {
     required this.title,
     required this.summary,
     required this.steps,
+    required this.floors,
+    required this.onLevel,
     required this.speaking,
     required this.onVoice,
   });
@@ -1695,6 +1963,8 @@ class _DirectionsSheet extends StatelessWidget {
   final String title;
   final String summary;
   final List<WalkStep> steps;
+  final List<int> floors;
+  final ValueChanged<int> onLevel;
   final ValueNotifier<bool> speaking;
   final Future<void> Function() onVoice;
 
@@ -1749,10 +2019,20 @@ class _DirectionsSheet extends StatelessWidget {
                 final step = steps[index];
                 return ListTile(
                   key: ValueKey('direction-$index'),
+                  onTap: () => onLevel(floors[index]),
+                  trailing: Text(
+                    ['G', 'L1', 'L2'][floors[index]],
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: palette.muted,
+                    ),
+                  ),
                   leading: CircleAvatar(
                     backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(
-                      maneuverIcon(step.maneuver),
+                      step.action.startsWith('Take the stairs')
+                          ? Icons.stairs_rounded
+                          : maneuverIcon(step.maneuver),
                       color: AppColors.primary,
                     ),
                   ),
