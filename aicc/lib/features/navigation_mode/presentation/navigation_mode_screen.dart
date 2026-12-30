@@ -97,12 +97,29 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   ui.Image? get _floor => _plans[_level];
   (String, String, bool)? _routeKey;
   CampusRoute? _cached;
+  List<WalkStep> _steps = const [];
+  int? _selectedStep;
+
+  int get _currentStep =>
+      _selectedStep ?? _steps.indexWhere((s) => s.level == _level);
+
+  void _goToStep(int index) {
+    setState(() {
+      final level = _steps[index].level;
+      if (_level != level) _showLevel(level);
+      _selectedStep = index;
+      _fitted = false;
+    });
+  }
+
   CampusRoute? get _trip {
     final a = _fromId, b = _toId;
     if (a == null || b == null || _atlas == null) return null;
     final key = (a, b, _accessible);
     if (_routeKey != key) {
       _cached = _atlas!.route(a, b, stepFree: _accessible);
+      _steps = _cached == null ? const [] : campusDirections(_cached!);
+      _selectedStep = null;
       _routeKey = key;
     }
     return _cached;
@@ -111,6 +128,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   void _showLevel(int level) {
     _stopFling();
     _level = level;
+    _selectedStep = null;
     _labelHits.clear();
     _fitted = false;
     _moved = false;
@@ -256,14 +274,14 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     });
   }
 
-  void _fit(Size size) {
+  void _fit(Size size, {bool wholeFloor = false}) {
     final image = _floor;
     if (image == null || size.width <= 0 || size.height <= 0) return;
     _stopFling();
     _scale = 1;
     _panX = 0;
     _panY = 0;
-    final active = _trip?.at(_level);
+    final active = wholeFloor ? null : _trip?.at(_level);
     final sheet = _sheet!;
     final focus = active == null
         ? null
@@ -286,25 +304,32 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                 Offset(image.width.toDouble(), image.height.toDouble()),
                 Offset(0, image.height.toDouble()),
               ]);
-    final projected = [
+    // Include raised endpoints so a fitted 3D route keeps its labels in view.
+    List<Offset> projectBounds() => [
       for (final corner in corners) _project(corner.dx, corner.dy, 0),
+      if (active != null && _projection != SheetProjection.flat)
+        for (final node in [active.from, active.to])
+          _project(
+            _toPixel(node).dx,
+            _toPixel(node).dy,
+            blockHeightFor(node.kind, _projection) + 8,
+          ),
     ];
+    final projected = projectBounds();
     final minX = projected.map((p) => p.dx).reduce(math.min);
     final maxX = projected.map((p) => p.dx).reduce(math.max);
     final minY = projected.map((p) => p.dy).reduce(math.min);
     final maxY = projected.map((p) => p.dy).reduce(math.max);
     final width = math.max(1.0, maxX - minX);
     final height = math.max(1.0, maxY - minY);
-    final padding = active == null ? 32.0 : 90.0;
+    final padding = active == null ? 32.0 : 96.0;
     _scale = math
         .min(
           (size.width - padding - 48) / width,
           (size.height - padding) / height,
         )
         .clamp(.05, active == null ? 2.0 : 2.4);
-    final fitted = [
-      for (final corner in corners) _project(corner.dx, corner.dy, 0),
-    ];
+    final fitted = projectBounds();
     final left = fitted.map((p) => p.dx).reduce(math.min);
     final right = fitted.map((p) => p.dx).reduce(math.max);
     final top = fitted.map((p) => p.dy).reduce(math.min);
@@ -388,18 +413,33 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   }
 
   void _choose(SheetNode node) {
+    // A completed route keeps its origin when another map label is tapped.
+    if (_fromId == node.id || _toId == node.id) return;
+    _setPlace(node.id, origin: _fromId == null);
+  }
+
+  void _setPlace(String id, {required bool origin}) {
     _stopVoice();
     setState(() {
-      _selectedId = node.id;
-      _fitted = false;
-      if (_fromId == null && _toId != null && _toId != node.id) {
-        _fromId = node.id;
-      } else if (_fromId == null || _toId != null) {
-        _fromId = node.id;
-        _toId = null;
-      } else if (node.id != _fromId) {
-        _toId = node.id;
+      _selectedId = id;
+      if (origin) {
+        _fromId = id;
+        if (_toId == id) _toId = null;
+      } else {
+        _toId = id;
+        if (_fromId == id) _fromId = null;
       }
+      _showLevel(_atlas!.levels[_fromId ?? id]!);
+    });
+  }
+
+  void _previewTrip() {
+    _stopVoice();
+    setState(() {
+      _fromId = 'gf_gate_02';
+      _toId = 'f2_computer';
+      _selectedId = null;
+      _showLevel(0);
     });
   }
 
@@ -415,18 +455,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
       ),
     );
     if (picked == null || !mounted) return;
-    _stopVoice();
-    setState(() {
-      _selectedId = picked;
-      _showLevel(_atlas!.levels[origin ? picked : _fromId ?? picked]!);
-      if (origin) {
-        _fromId = picked;
-        if (_toId == picked) _toId = null;
-      } else {
-        _toId = picked;
-        if (_fromId == picked) _fromId = null;
-      }
-    });
+    _setPlace(picked, origin: origin);
   }
 
   Widget _placeField({
@@ -488,61 +517,14 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     _stopVoice();
     setState(() {
       _fitted = false;
+      _routeKey = null;
+      _cached = null;
+      _selectedStep = null;
+      _steps = const [];
       _fromId = null;
       _toId = null;
       _selectedId = null;
     });
-  }
-
-  final _stepFloors = <int>[];
-  List<WalkStep>? _currentSteps() {
-    _stepFloors.clear();
-    final trip = _trip;
-    if (trip == null) return null;
-    final steps = <WalkStep>[];
-    for (int i = 0; i < trip.legs.length; i++) {
-      final leg = trip.legs[i];
-      if (i > 0) {
-        final previous = trip.legs[i - 1];
-        _stepFloors.add(leg.level);
-        steps.add(
-          WalkStep(
-            maneuver: WalkManeuver.straight,
-            action:
-                'Take the stairs ${leg.level > previous.level ? "up" : "down"} to the ${levelNames[leg.level].toLowerCase()} floor',
-            detail:
-                'Use ${previous.to.name.split(" · ").first}. ${i < trip.legs.length - 1 ? "Stay in this stairwell." : "Open the ${levelNames[leg.level]} map."}',
-            distance: 0,
-          ),
-        );
-      }
-      final nodes = _atlas!.floors[leg.level].nodes;
-      if (leg.path.length == 0 && trip.legs.length > 1) {
-        if (i == trip.legs.length - 1) {
-          steps.add(
-            WalkStep(
-              maneuver: WalkManeuver.arrive,
-              action: 'Arrive at ${leg.to.name}',
-              detail: 'You have reached your destination.',
-              distance: 0,
-            ),
-          );
-          _stepFloors.add(leg.level);
-        }
-        continue;
-      }
-      final legSteps = walkDirections(
-        straightenPath(leg.path.points),
-        fromName: placeLabel(leg.from, nodes),
-        toName: placeLabel(leg.to, nodes),
-      );
-      if (i + 1 < trip.legs.length && legSteps.isNotEmpty) {
-        legSteps.removeLast();
-      }
-      _stepFloors.addAll(List.filled(legSteps.length, leg.level));
-      steps.addAll(legSteps);
-    }
-    return steps;
   }
 
   Future<void> _toggleVoice() async {
@@ -550,9 +532,8 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
       await _stopVoice();
       return;
     }
-    final steps = _currentSteps();
-    if (steps == null || steps.isEmpty) return;
-    await _playVoice(steps);
+    if (_trip == null || _steps.isEmpty) return;
+    await _playVoice(_steps);
   }
 
   Future<void> _playVoice(List<WalkStep> steps) async {
@@ -586,13 +567,8 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     final sheet = _sheet;
     final from = _atlas?.find(_fromId);
     final to = _atlas?.find(_toId);
-    final steps = _currentSteps();
     final route = _trip;
-    if (sheet == null ||
-        from == null ||
-        to == null ||
-        steps == null ||
-        route == null) {
+    if (sheet == null || from == null || to == null || route == null) {
       return;
     }
     await showModalBottomSheet<void>(
@@ -603,12 +579,13 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
         return _DirectionsSheet(
           title:
               '${placeLabel(from, _atlas!.nodes)} to ${placeLabel(to, _atlas!.nodes)}',
-          summary: '${steps.length} steps · ${walkDistance(route.length)}',
-          steps: steps,
-          floors: List.of(_stepFloors),
-          onLevel: (floor) {
+          summary:
+              '${_steps.length} steps · ≈ ${(route.length * metersPerSheetPoint).round()} m walking${route.legs.length > 1 ? " excluding stairs" : ""}',
+          steps: _steps,
+          currentStep: _currentStep,
+          onStep: (index) {
             Navigator.of(context).pop();
-            setState(() => _showLevel(floor));
+            _goToStep(index);
           },
           speaking: _speaking,
           onVoice: _toggleVoice,
@@ -620,136 +597,176 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final controls = _controls();
+    final status = _status(palette);
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text('Navigation Mode'),
         actions: [
           IconButton(
-            tooltip: 'Reset view',
+            tooltip: 'Find a destination',
+            onPressed: _atlas == null ? null : () => _pickPlace(origin: false),
+            icon: const Icon(Icons.search_rounded),
+          ),
+          IconButton(
+            tooltip: 'Fit floor',
             onPressed: _floor == null || _fittedSize == null
                 ? null
-                : () => _fit(_fittedSize!),
+                : () => _fit(_fittedSize!, wholeFloor: true),
             icon: const Icon(Icons.center_focus_strong),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: SegmentedButton<SheetProjection>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(
-                  value: SheetProjection.flat,
-                  label: Text('2D'),
-                  icon: Icon(Icons.map_outlined),
-                ),
-                ButtonSegment(
-                  value: SheetProjection.tilted,
-                  label: Text('2.5D'),
-                  icon: Icon(Icons.layers_outlined),
-                ),
-                ButtonSegment(
-                  value: SheetProjection.solid,
-                  label: Text('3D'),
-                  icon: Icon(Icons.threed_rotation),
-                ),
-              ],
-              selected: {_projection},
-              onSelectionChanged: (next) {
-                setState(() {
-                  _projection = next.first;
-                  _fitted = false;
-                  if (_projection == SheetProjection.tilted) {
-                    _yaw = (wrapDegrees(_yaw * 180 / math.pi) * math.pi / 180)
-                        .clamp(-80 * math.pi / 180, 80 * math.pi / 180);
-                    _pitch = _pitch.clamp(
-                      20 * math.pi / 180,
-                      75 * math.pi / 180,
-                    );
-                  }
-                });
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) {
+            final wide =
+                bounds.maxWidth >= 760 ||
+                (bounds.maxHeight < 470 && bounds.maxWidth >= 550);
+            if (wide) {
+              return Row(
+                children: [
+                  SizedBox(
+                    width: math.min(360, math.max(288, bounds.maxWidth * .4)),
+                    child: ListView(children: [controls, status]),
+                  ),
+                  Expanded(child: _stage()),
+                ],
+              );
+            }
+            final compact =
+                bounds.maxHeight < 535 ||
+                MediaQuery.textScalerOf(context).scale(14) > 18;
+            return Column(
               children: [
-                for (int i = 0; i < levelNames.length; i++)
-                  Expanded(
-                    child: TextButton(
-                      key: ValueKey('floor-$i'),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: EdgeInsets.zero,
-                        backgroundColor: _level == i
-                            ? AppColors.primary.withValues(alpha: .12)
-                            : null,
-                      ),
-                      onPressed: _atlas == null
-                          ? null
-                          : () => setState(() => _showLevel(i)),
-                      child: Text(
-                        '${levelNames[i]}${_trip?.at(i) != null ? " •" : ""}',
-                        style: TextStyle(
-                          fontWeight: _level == i
-                              ? FontWeight.w800
-                              : FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                IconButton(
-                  tooltip: 'Reverse route',
-                  icon: const Icon(Icons.swap_horiz_rounded),
-                  onPressed: _fromId == null && _toId == null
-                      ? null
-                      : () {
-                          _stopVoice();
-                          setState(() {
-                            final old = _fromId;
-                            _fromId = _toId;
-                            _toId = old;
-                            _showLevel(_atlas!.levels[_fromId ?? _toId]!);
-                          });
-                        },
-                ),
+                if (!compact) controls,
+                Expanded(child: _stage()),
+                if (compact)
+                  SizedBox(
+                    height: bounds.maxHeight * .53,
+                    child: ListView(children: [controls, status]),
+                  )
+                else
+                  status,
               ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _placeField(
-                    key: const Key('nav-from'),
-                    label: 'Current location',
-                    node: _atlas?.find(_fromId),
-                    onTap: () => _pickPlace(origin: true),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _placeField(
-                    key: const Key('nav-to'),
-                    label: 'Destination',
-                    node: _atlas?.find(_toId),
-                    onTap: () => _pickPlace(origin: false),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_projection != SheetProjection.flat) _orbitBars(),
-          Expanded(child: _stage()),
-          _status(palette),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
+
+  Widget _controls() => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: SegmentedButton<SheetProjection>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(
+              value: SheetProjection.flat,
+              label: Text('2D'),
+              icon: Icon(Icons.map_outlined),
+            ),
+            ButtonSegment(
+              value: SheetProjection.tilted,
+              label: Text('2.5D'),
+              icon: Icon(Icons.layers_outlined),
+            ),
+            ButtonSegment(
+              value: SheetProjection.solid,
+              label: Text('3D'),
+              icon: Icon(Icons.threed_rotation),
+            ),
+          ],
+          selected: {_projection},
+          onSelectionChanged: (next) {
+            setState(() {
+              _projection = next.first;
+              _fitted = false;
+              if (_projection == SheetProjection.tilted) {
+                _yaw = (wrapDegrees(_yaw * 180 / math.pi) * math.pi / 180)
+                    .clamp(-80 * math.pi / 180, 80 * math.pi / 180);
+                _pitch = _pitch.clamp(20 * math.pi / 180, 75 * math.pi / 180);
+              }
+            });
+          },
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            for (int i = 0; i < levelNames.length; i++)
+              Expanded(
+                child: TextButton(
+                  key: ValueKey('floor-$i'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: EdgeInsets.zero,
+                    backgroundColor: _level == i
+                        ? AppColors.primary.withValues(alpha: .12)
+                        : null,
+                  ),
+                  onPressed: _atlas == null
+                      ? null
+                      : () => setState(() => _showLevel(i)),
+                  child: Text(
+                    '${levelNames[i]}${_trip?.at(i) != null ? " •" : ""}',
+                    style: TextStyle(
+                      fontWeight: _level == i
+                          ? FontWeight.w800
+                          : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            IconButton(
+              tooltip: 'Reverse route',
+              icon: const Icon(Icons.swap_horiz_rounded),
+              onPressed: _fromId == null && _toId == null
+                  ? null
+                  : () {
+                      _stopVoice();
+                      setState(() {
+                        final old = _fromId;
+                        _fromId = _toId;
+                        _toId = old;
+                        _showLevel(_atlas!.levels[_fromId ?? _toId]!);
+                      });
+                    },
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: _placeField(
+                key: const Key('nav-from'),
+                label: 'Current location',
+                node: _atlas?.find(_fromId),
+                onTap: () => _pickPlace(origin: true),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _placeField(
+                key: const Key('nav-to'),
+                label: 'Destination',
+                node: _atlas?.find(_toId),
+                onTap: () => _pickPlace(origin: false),
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (_projection != SheetProjection.flat) _orbitBars(),
+    ],
+  );
 
   Widget _orbitBars() {
     final solid = _projection == SheetProjection.solid;
@@ -808,7 +825,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
 
   Widget _stage() {
     if (_error != null) {
-      return Center(child: Text('The ground floor could not be opened.'));
+      return const Center(child: Text('The campus map could not be opened.'));
     }
     final sheet = _sheet;
     final floor = _floor;
@@ -899,6 +916,10 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                   _flingClock = Duration.zero;
                   _flingTicker.start();
                 },
+                onTapDown: (_) {
+                  _stopFling();
+                  _moved = false;
+                },
                 onTapUp: (details) {
                   if (_moved) return;
                   final node = _nodeAt(details.localPosition);
@@ -916,6 +937,9 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                     panX: _panX,
                     panY: _panY,
                     route: _trip?.at(_level)?.path,
+                    step: _trip != null && _currentStep >= 0
+                        ? _steps[_currentStep]
+                        : null,
                     fromId: _trip?.at(_level)?.from.id ?? _fromId,
                     toId: _trip?.at(_level)?.to.id ?? _toId,
                     selectedId: _selectedId,
@@ -931,50 +955,63 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
             Positioned(
               right: 10,
               top: 8,
-              child: MapControlRail(
-                onRecenter: () => _fit(size),
-                onZoomIn: () =>
-                    _zoomAt(Offset(size.width / 2, size.height / 2), 1.25),
-                onZoomOut: () =>
-                    _zoomAt(Offset(size.width / 2, size.height / 2), 1 / 1.25),
-                accessible: _accessible,
-                onAccessible: () {
-                  _stopVoice();
-                  setState(() => _accessible = !_accessible);
-                },
-                layers: [
-                  MapLayerChoice(
-                    id: 'flat',
-                    label: '2D',
-                    selected: _projection == SheetProjection.flat,
+              bottom: 8,
+              child: SingleChildScrollView(
+                clipBehavior: Clip.hardEdge,
+                child: MapControlRail(
+                  compact: size.height < 320,
+                  recenterLabel: _trip?.at(_level) == null
+                      ? 'Fit floor map'
+                      : 'Fit route',
+                  onRecenter: () => _fit(size),
+                  onZoomIn: () =>
+                      _zoomAt(Offset(size.width / 2, size.height / 2), 1.25),
+                  onZoomOut: () => _zoomAt(
+                    Offset(size.width / 2, size.height / 2),
+                    1 / 1.25,
                   ),
-                  MapLayerChoice(
-                    id: 'tilted',
-                    label: '2.5D',
-                    selected: _projection == SheetProjection.tilted,
-                  ),
-                  MapLayerChoice(
-                    id: 'solid',
-                    label: '3D',
-                    selected: _projection == SheetProjection.solid,
-                  ),
-                  MapLayerChoice(
-                    id: 'nodes',
-                    label: 'Places & labels',
-                    selected: _nodesVisible,
-                  ),
-                  MapLayerChoice(
-                    id: 'paths',
-                    label: 'Pathways',
-                    selected: _showNetwork,
-                  ),
-                  MapLayerChoice(
-                    id: 'color',
-                    label: 'Color',
-                    selected: _showColor,
-                  ),
-                ],
-                onLayer: _chooseLayer,
+                  accessible: _accessible,
+                  onAccessible: () {
+                    _stopVoice();
+                    setState(() {
+                      _accessible = !_accessible;
+                      _showLevel(_atlas!.levels[_fromId] ?? _level);
+                    });
+                  },
+                  layers: [
+                    MapLayerChoice(
+                      id: 'flat',
+                      label: '2D',
+                      selected: _projection == SheetProjection.flat,
+                    ),
+                    MapLayerChoice(
+                      id: 'tilted',
+                      label: '2.5D',
+                      selected: _projection == SheetProjection.tilted,
+                    ),
+                    MapLayerChoice(
+                      id: 'solid',
+                      label: '3D',
+                      selected: _projection == SheetProjection.solid,
+                    ),
+                    MapLayerChoice(
+                      id: 'nodes',
+                      label: 'Places & labels',
+                      selected: _nodesVisible,
+                    ),
+                    MapLayerChoice(
+                      id: 'paths',
+                      label: 'Pathways',
+                      selected: _showNetwork,
+                    ),
+                    MapLayerChoice(
+                      id: 'color',
+                      label: 'Color',
+                      selected: _showColor,
+                    ),
+                  ],
+                  onLayer: _chooseLayer,
+                ),
               ),
             ),
           ],
@@ -1043,6 +1080,76 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     );
   }
 
+  Widget _guidance(int index) {
+    final step = _steps[index];
+    return Material(
+      color: const Color(0xff105c54),
+      borderRadius: BorderRadius.circular(14),
+      child: IconTheme(
+        data: const IconThemeData(color: Colors.white),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: 'Previous step',
+              disabledColor: Colors.white38,
+              color: Colors.white,
+              onPressed: index == 0 ? null : () => _goToStep(index - 1),
+              icon: const Icon(Icons.chevron_left),
+            ),
+            Expanded(
+              child: InkWell(
+                onTap: _openDirections,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  child: Row(
+                    children: [
+                      Icon(maneuverIcon(step.maneuver), color: Colors.white),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Step ${index + 1} of ${_steps.length} · ${levelNames[step.level]}',
+                              key: const Key('nav-step'),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xffbde8dd),
+                              ),
+                            ),
+                            Text(
+                              step.instruction,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Next step',
+              disabledColor: Colors.white38,
+              color: Colors.white,
+              onPressed: index + 1 == _steps.length
+                  ? null
+                  : () => _goToStep(index + 1),
+              icon: const Icon(Icons.chevron_right),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _status(AppPalette palette) {
     final from = _atlas?.find(_fromId);
     final to = _atlas?.find(_toId);
@@ -1056,13 +1163,13 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
         ? 'From ${placeLabel(from, _atlas!.nodes)}. Choose a destination.'
         : '${placeLabel(from, _atlas!.nodes)} to ${placeLabel(to, _atlas!.nodes)}';
     final baseText = from == null || to == null
-        ? 'The shortest path appears after both places are selected.'
+        ? 'Tap the map or search by name across all three floors.'
         : route == null
         ? (_accessible
               ? 'No verified step-free path between these places.'
               : 'These places are not on the same pathway.')
         : route.legs.length > 1
-        ? 'Via ${route.legs.first.to.zone.replaceAll("_", " ")} stairs · ${walkDistance(route.length)} on foot'
+        ? 'Via ${route.legs.first.to.name.split(" · ").first} · ≈ ${(route.length * metersPerSheetPoint).round()} m walking'
         : _accessible
         ? 'Avoids mapped stairs · ${walkDistance(route.length)}'
         : 'Shortest path · ${walkDistance(route.length)}';
@@ -1072,7 +1179,7 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
     return Material(
       color: palette.card,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
+        padding: const EdgeInsets.fromLTRB(12, 5, 12, 6),
         child: Column(
           children: [
             Row(
@@ -1081,8 +1188,8 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(detail, style: AppTextStyles.label),
-                      const SizedBox(height: 4),
+                      if (route == null)
+                        Text(detail, style: AppTextStyles.label),
                       Text(
                         routeText,
                         key: const Key('nav-route'),
@@ -1094,17 +1201,36 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                     ],
                   ),
                 ),
-                TextButton(onPressed: _clearRoute, child: const Text('Clear')),
+                if (from != null || to != null)
+                  TextButton(
+                    onPressed: _clearRoute,
+                    child: const Text('Clear'),
+                  ),
               ],
             ),
-            if (route != null && route.legs.length > 1)
+            if (from == null &&
+                to == null &&
+                !_accessible &&
+                _atlas?.find('gf_gate_02') != null &&
+                _atlas?.find('f2_computer') != null)
+              FilledButton.tonalIcon(
+                key: const Key('nav-preview'),
+                icon: const Icon(Icons.route_outlined),
+                label: const Text('Try Gate 3 → Senior computer lab'),
+                onPressed: _previewTrip,
+              ),
+            if (route != null && _currentStep >= 0) _guidance(_currentStep),
+            if (route != null && (route.legs.length > 1 || index < 0))
               _floorProgress(route, index),
             if (route != null) ...[
-              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
+                    flex: 3,
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
                       key: const Key('nav-directions'),
                       onPressed: _openDirections,
                       icon: const Icon(Icons.directions_outlined),
@@ -1113,10 +1239,14 @@ class _NavigationModeScreenState extends State<NavigationModeScreen>
                   ),
                   const SizedBox(width: 8),
                   Expanded(
+                    flex: 2,
                     child: ValueListenableBuilder<bool>(
                       valueListenable: _speaking,
                       builder: (context, speaking, _) {
                         return OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                          ),
                           key: const Key('nav-voice'),
                           onPressed: _toggleVoice,
                           icon: Icon(
@@ -1151,6 +1281,7 @@ class _SheetPainter extends CustomPainter {
     required this.panX,
     required this.panY,
     required this.route,
+    required this.step,
     required this.fromId,
     required this.toId,
     required this.selectedId,
@@ -1170,6 +1301,7 @@ class _SheetPainter extends CustomPainter {
   final double panX;
   final double panY;
   final SheetRoute? route;
+  final WalkStep? step;
   final String? fromId;
   final String? toId;
   final String? selectedId;
@@ -1203,17 +1335,6 @@ class _SheetPainter extends CustomPainter {
         );
       }
     }
-    final active = route;
-    if (active != null && active.points.length > 1) {
-      final line = active.points;
-      if (projection == SheetProjection.solid) {
-        _drawRibbon(canvas, line, 34, 28);
-      } else {
-        _stroke(canvas, line, Colors.white, 11, 6);
-        _stroke(canvas, line, const Color(0xFF1D4ED8), 7.5, 6);
-        _arrows(canvas, line);
-      }
-    }
     final shown = [
       for (final node in sheet.nodes)
         if (showNodes || node.id == fromId || node.id == toId) node,
@@ -1228,8 +1349,26 @@ class _SheetPainter extends CustomPainter {
         _drawBlock(canvas, node);
       }
     }
+    // Keep guidance legible above solid blocks, doors and unrelated markers.
+    final line = route?.points;
+    final z = projection == SheetProjection.solid ? 28.0 : 6.0;
+    final reserved = <Rect>[];
+    if (line != null && line.length > 1) {
+      _stroke(canvas, line, Colors.white, 11, z);
+      _stroke(canvas, line, const Color(0xFF1956C1), 7.5, z);
+      _arrows(canvas, line, z, reserved, size);
+    }
     _drawDoors(canvas);
-    _labels(canvas, size, shown);
+    final point = step?.point;
+    if (point != null) {
+      final pixel = _sheetPixel(point);
+      final at = _project(pixel.dx, pixel.dy, z);
+      reserved.add(Rect.fromCircle(center: at, radius: 13));
+      canvas.drawCircle(at, 12, Paint()..color = const Color(0x44105c54));
+      canvas.drawCircle(at, 8, Paint()..color = Colors.white);
+      canvas.drawCircle(at, 6, Paint()..color = const Color(0xff105c54));
+    }
+    _labels(canvas, size, shown, reserved);
     canvas.restore();
   }
 
@@ -1412,46 +1551,6 @@ class _SheetPainter extends CustomPainter {
     ]);
   }
 
-  void _drawRibbon(
-    Canvas canvas,
-    List<SheetPoint> points,
-    double halfWidth,
-    double z,
-  ) {
-    if (points.length < 2) return;
-    final left = <Offset>[];
-    final right = <Offset>[];
-    for (var i = 0; i < points.length; i++) {
-      final pixel = _sheetPixel(points[i]);
-      final before = _sheetPixel(i == 0 ? points[i] : points[i - 1]);
-      final after = _sheetPixel(
-        i == points.length - 1 ? points[i] : points[i + 1],
-      );
-      var dx = after.dx - before.dx;
-      var dy = after.dy - before.dy;
-      final length = math.sqrt(dx * dx + dy * dy);
-      if (length < 1e-3) continue;
-      dx /= length;
-      dy /= length;
-      left.add(
-        _project(pixel.dx - dy * halfWidth, pixel.dy + dx * halfWidth, z),
-      );
-      right.add(
-        _project(pixel.dx + dy * halfWidth, pixel.dy - dx * halfWidth, z),
-      );
-    }
-    if (left.length < 2) return;
-    final band = Path()..moveTo(left.first.dx, left.first.dy);
-    for (final point in left.skip(1)) {
-      band.lineTo(point.dx, point.dy);
-    }
-    for (final point in right.reversed) {
-      band.lineTo(point.dx, point.dy);
-    }
-    band.close();
-    canvas.drawPath(band, Paint()..color = const Color(0xFF1D4ED8));
-  }
-
   void _stroke(
     Canvas canvas,
     List<SheetPoint> points,
@@ -1574,11 +1673,17 @@ class _SheetPainter extends CustomPainter {
     );
   }
 
-  void _arrows(Canvas canvas, List<SheetPoint> line) {
+  void _arrows(
+    Canvas canvas,
+    List<SheetPoint> line,
+    double z,
+    List<Rect> reserved,
+    Size size,
+  ) {
     final path = Path();
     for (var i = 0; i < line.length; i++) {
       final p = _sheetPixel(line[i]);
-      final at = _project(p.dx, p.dy, 6);
+      final at = _project(p.dx, p.dy, z);
       if (i == 0) {
         path.moveTo(at.dx, at.dy);
       } else {
@@ -1592,14 +1697,21 @@ class _SheetPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..color = Colors.white;
     for (final metric in path.computeMetrics()) {
-      final count = math.max(1, (metric.length / 56).round());
+      final visible = (Offset.zero & size).inflate(8);
+      for (double d = 0; d < metric.length; d += 9) {
+        final point = metric.getTangentForOffset(d)?.position;
+        if (point != null && visible.contains(point)) {
+          reserved.add(Rect.fromCircle(center: point, radius: 6));
+        }
+      }
+      final count = math.max(1, (metric.length / 51).round());
       for (int i = 0; i < count; i++) {
         if (metric.length < 23) break;
         final t = metric.getTangentForOffset(metric.length * (i + .5) / count);
         if (t == null) continue;
         canvas.save();
         canvas.translate(t.position.dx, t.position.dy);
-        canvas.rotate(t.angle);
+        canvas.rotate(t.vector.direction);
         canvas.drawPath(
           Path()
             ..moveTo(-3, -2.5)
@@ -1614,7 +1726,12 @@ class _SheetPainter extends CustomPainter {
 
   // Candidate labels are placed in screen space so zoom and tilt never
   // shrink text. Important stops win collisions. A label is also a tap target.
-  void _labels(Canvas canvas, Size size, List<SheetNode> nodes) {
+  void _labels(
+    Canvas canvas,
+    Size size,
+    List<SheetNode> nodes,
+    List<Rect> reserved,
+  ) {
     labelHits.clear();
     final priority = [fromId, toId, selectedId];
     final order = [
@@ -1637,7 +1754,9 @@ class _SheetPainter extends CustomPainter {
         final r = rank(a).compareTo(rank(b));
         return r == 0 ? a.id.compareTo(b.id) : r;
       });
-    final used = <Rect>[Rect.fromLTWH(size.width - 62, 0, 62, 268)];
+    final used = <Rect>[
+      Rect.fromLTWH(size.width - 66, 0, 66, math.min(316, size.height)),
+    ];
     final viewport = (Offset.zero & size).deflate(3);
     for (final n in sorted) {
       final active = priority.contains(n.id);
@@ -1667,6 +1786,7 @@ class _SheetPainter extends CustomPainter {
         text: TextSpan(
           text: text,
           style: TextStyle(
+            fontFamily: 'Roboto',
             color: active ? Colors.white : const Color(0xff1e344f),
             fontSize: active ? 12 : 11,
             fontWeight: FontWeight.w700,
@@ -1678,21 +1798,28 @@ class _SheetPainter extends CustomPainter {
       )..layout(maxWidth: math.max(40, math.min(size.width - 82, 200)));
       final width = tp.width + 14, height = tp.height + 7;
       final x = anchor.dx, y = anchor.dy;
-      for (final pos in [
-        Offset(x - width / 2, y - height - 11),
-        Offset(x - width / 2, y + 11),
-        Offset(x + 11, y - height / 2),
-        Offset(x - width - 11, y - height / 2),
-      ]) {
+      final gap = active ? 17.0 : 11.0;
+      final offsets = [
+        Offset(x - width / 2, y - height - gap),
+        Offset(x - width / 2, y + gap),
+        Offset(x + gap, y - height / 2),
+        Offset(x - width - gap, y - height / 2),
+        Offset(x - width - gap, y - height - gap),
+        Offset(x + gap, y - height - gap),
+        Offset(x - width - gap, y + gap),
+        Offset(x + gap, y + gap),
+      ];
+      for (final pos in offsets) {
         if (size.width < width + 8 || size.height < height + 8) break;
         final r = Rect.fromLTWH(
-          pos.dx.clamp(4.0, size.width - width - 4),
+          pos.dx.clamp(4.0, math.max(4.0, size.width - width - 70)),
           pos.dy.clamp(4.0, size.height - height - 4),
           width,
           height,
         );
         if (used.any((other) => r.inflate(2).overlaps(other)) ||
-            r.inflate(4).contains(anchor)) {
+            r.inflate(4).contains(anchor) ||
+            reserved.any(r.inflate(2).overlaps)) {
           continue;
         }
         used.add(r);
@@ -1778,6 +1905,7 @@ class _SheetPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SheetPainter oldDelegate) {
     return oldDelegate.route != route ||
+        oldDelegate.step != step ||
         oldDelegate.projection != projection ||
         oldDelegate.yaw != yaw ||
         oldDelegate.pitch != pitch ||
@@ -1954,8 +2082,8 @@ class _DirectionsSheet extends StatelessWidget {
     required this.title,
     required this.summary,
     required this.steps,
-    required this.floors,
-    required this.onLevel,
+    required this.currentStep,
+    required this.onStep,
     required this.speaking,
     required this.onVoice,
   });
@@ -1963,15 +2091,16 @@ class _DirectionsSheet extends StatelessWidget {
   final String title;
   final String summary;
   final List<WalkStep> steps;
-  final List<int> floors;
-  final ValueChanged<int> onLevel;
+  final int currentStep;
+  final ValueChanged<int> onStep;
   final ValueNotifier<bool> speaking;
   final Future<void> Function() onVoice;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final height = MediaQuery.sizeOf(context).height * 0.72;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final height = screenHeight * (screenHeight < 480 ? .85 : .72);
     return SizedBox(
       height: height,
       child: Column(
@@ -1982,7 +2111,12 @@ class _DirectionsSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.title.copyWith(fontSize: 18)),
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title.copyWith(fontSize: 18),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   summary,
@@ -2017,35 +2151,54 @@ class _DirectionsSheet extends StatelessWidget {
                   Divider(height: 1, color: palette.line),
               itemBuilder: (context, index) {
                 final step = steps[index];
-                return ListTile(
-                  key: ValueKey('direction-$index'),
-                  onTap: () => onLevel(floors[index]),
-                  trailing: Text(
-                    ['G', 'L1', 'L2'][floors[index]],
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: palette.muted,
-                    ),
-                  ),
-                  leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                    child: Icon(
-                      step.action.startsWith('Take the stairs')
-                          ? Icons.stairs_rounded
-                          : maneuverIcon(step.maneuver),
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  title: Text(step.action, style: AppTextStyles.label),
-                  subtitle: step.detail.isEmpty
-                      ? null
-                      : Text(
-                          step.detail,
-                          style: AppTextStyles.body.copyWith(
-                            color: palette.muted,
-                            fontSize: 14,
+                final first =
+                    index == 0 || steps[index - 1].level != step.level;
+                final landing =
+                    step.maneuver == WalkManeuver.stairs && first && index > 0;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (first)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+                        child: Text(
+                          '${levelNames[step.level]} floor${landing ? " · Stair landing" : ""}',
+                          style: AppTextStyles.label.copyWith(
+                            color: AppColors.primary,
                           ),
                         ),
+                      ),
+                    ListTile(
+                      key: ValueKey('direction-$index'),
+                      selected: currentStep == index,
+                      selectedTileColor: AppColors.primary.withValues(
+                        alpha: .08,
+                      ),
+                      onTap: () => onStep(index),
+                      trailing: Icon(
+                        maneuverIcon(step.maneuver),
+                        color: step.maneuver == WalkManeuver.stairs
+                            ? const Color(0xffb96215)
+                            : palette.muted,
+                      ),
+                      leading: CircleAvatar(
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.1,
+                        ),
+                        child: Text('${index + 1}'),
+                      ),
+                      title: Text(step.action, style: AppTextStyles.label),
+                      subtitle: step.detail.isEmpty
+                          ? null
+                          : Text(
+                              step.detail,
+                              style: AppTextStyles.body.copyWith(
+                                color: palette.muted,
+                                fontSize: 14,
+                              ),
+                            ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -2056,18 +2209,11 @@ class _DirectionsSheet extends StatelessWidget {
   }
 }
 
-IconData maneuverIcon(WalkManeuver maneuver) {
-  return switch (maneuver) {
-    WalkManeuver.depart => Icons.trip_origin,
-    WalkManeuver.straight => Icons.straight,
-    WalkManeuver.slightLeft => Icons.turn_slight_left,
-    WalkManeuver.left => Icons.turn_left,
-    WalkManeuver.sharpLeft => Icons.turn_sharp_left,
-    WalkManeuver.uTurnLeft => Icons.u_turn_left,
-    WalkManeuver.slightRight => Icons.turn_slight_right,
-    WalkManeuver.right => Icons.turn_right,
-    WalkManeuver.sharpRight => Icons.turn_sharp_right,
-    WalkManeuver.uTurnRight => Icons.u_turn_right,
-    WalkManeuver.arrive => Icons.flag_outlined,
-  };
-}
+IconData maneuverIcon(WalkManeuver maneuver) => switch (maneuver) {
+  WalkManeuver.straight => Icons.straight,
+  WalkManeuver.left => Icons.turn_left,
+  WalkManeuver.right => Icons.turn_right,
+  WalkManeuver.turnAround => Icons.u_turn_left,
+  WalkManeuver.stairs => Icons.stairs_rounded,
+  WalkManeuver.arrive => Icons.flag_outlined,
+};

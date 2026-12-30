@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/academics.dart';
 import '../../core/formatters.dart';
+import '../../core/routes.dart';
 import '../../core/theme.dart';
 import '../../core/transitions.dart';
 import '../../models/course.dart';
@@ -151,6 +152,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 _InfoChip(icon: Icons.layers_outlined, label: 'Semester ${student.semester}'),
                 _InfoChip(icon: Icons.groups_outlined, label: 'Section ${student.section}'),
               ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.map_outlined, color: AppColors.primary),
+              title: const Text('Campus map'),
+              subtitle: const Text('Find rooms and routes across three floors'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.pushNamed(context, AppRoutes.navigationMode),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

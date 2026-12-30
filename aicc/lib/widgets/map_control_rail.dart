@@ -15,6 +15,8 @@ class MapLayerChoice {
 class MapControlRail extends StatelessWidget {
   const MapControlRail({
     super.key,
+    this.compact = false,
+    this.recenterLabel = 'Recenter map',
     required this.onRecenter,
     required this.onZoomIn,
     required this.onZoomOut,
@@ -24,6 +26,8 @@ class MapControlRail extends StatelessWidget {
     required this.onLayer,
   });
 
+  final bool compact;
+  final String recenterLabel;
   final VoidCallback onRecenter;
   final VoidCallback onZoomIn;
   final VoidCallback onZoomOut;
@@ -39,25 +43,25 @@ class MapControlRail extends StatelessWidget {
       children: [
         _circle(
           key: const Key('map-recenter'),
-          tooltip: 'Recenter map',
+          tooltip: recenterLabel,
           icon: Icons.gps_fixed_rounded,
           onTap: onRecenter,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 4 : 10),
         _circle(
           key: const Key('map-zoom-in'),
           tooltip: 'Zoom in',
           icon: Icons.add_rounded,
           onTap: onZoomIn,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 4 : 10),
         _circle(
           key: const Key('map-zoom-out'),
           tooltip: 'Zoom out',
           icon: Icons.remove_rounded,
           onTap: onZoomOut,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 4 : 10),
         _circle(
           key: const Key('map-access'),
           tooltip: 'Step-free route',
@@ -65,7 +69,7 @@ class MapControlRail extends StatelessWidget {
           selected: accessible,
           onTap: onAccessible,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 4 : 10),
         PopupMenuButton<String>(
           tooltip: 'Layers',
           offset: const Offset(-168, 0),
@@ -77,7 +81,9 @@ class MapControlRail extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      layer.selected ? Icons.check_rounded : Icons.circle_outlined,
+                      layer.selected
+                          ? Icons.check_rounded
+                          : Icons.circle_outlined,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
@@ -131,8 +137,8 @@ class MapControlRail extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
-            width: 52,
-            height: 52,
+            width: compact ? 44 : 52,
+            height: compact ? 44 : 52,
             child: Icon(icon, color: Colors.white, size: 24),
           ),
         ),

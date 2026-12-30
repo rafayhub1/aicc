@@ -1,6 +1,6 @@
 # AICC · January FYP handoff
 
-**Target demonstration** — 5 January 2027 · **Budget** — PKR 0 · **Android demo** — 1.2.0+3
+**Target demonstration** — 5 January 2027 · **Budget** — PKR 0 · **Android demo** — 1.2.1+4
 
 The Flutter client uses [our Render service](https://aicc-data-service.onrender.com/health) and Firebase. The service is a university data simulator. LGU has supplied no live API. Use demo records only. The active academic catalog covers four semesters. The independent mobile project stores accounts, chat sessions and messages.
 
@@ -24,6 +24,10 @@ Local checks used Flutter 3.47.2 and Dart 3.13.2. Run `flutter build apk --relea
 The default address in `aicc/lib/core/api_config.dart` points to Render. A custom address saved at login takes precedence. A cold start on the free instance can take a while. Open the health link before the demonstration and expect status ok and version 0.6.0. The [admin page](https://aicc-data-service.onrender.com/admin/) requires separate access.
 
 ## Three-floor map and API
+
+In the Android app, open **Home → Campus map** or **Navigation Mode** from the drawer. Tap **Try Gate 3 → Senior computer lab** for the same example as the web planner. The original ground plan, admin edits and 2D, 2.5D and 3D views remain available. The bundled route has 11 steps and about 146 metres of walking excluding the stairs. Step 6 leads up the East wing stairs. Step 7 shows the first-floor landing. Step 8 continues on the second floor.
+
+Use the chevrons on the green instruction card to move one step at a time, or tap **Directions** to jump to a numbered instruction. The green marker follows the selected instruction manually. **Fit floor** in the top bar shows the full level. The target button on the map fits the route again. To change your destination, tap another room or use search. Tap **Current location** to change your start. **Clear** resets both selections. The demo shortcut is hidden when step-free routing is enabled because there is no verified lift.
 
 [Open the interactive map](https://aicc-data-service.onrender.com/navigation/). Select a start and destination, or search for a place. Follow the blue arrows and use the floor button when you reach a stairwell. On Ground → Second, the First-floor view shows the intermediate landing. Use Fit floor to see all corridors and zoom in for more labels. The Android app includes the same routing data and works without network access once Navigation Mode opens.
 
