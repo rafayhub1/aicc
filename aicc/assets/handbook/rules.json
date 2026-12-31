@@ -1,0 +1,1333 @@
+[
+  {
+    "id": "ACP-01",
+    "q": "How much attendance do I need?",
+    "uq": "حاضری کتنی چاہیے؟",
+    "rq": "hazri kitni chahiye?",
+    "answer": "You need at least 80% attendance in a course to sit its final exam.",
+    "ua": "فائنل امتحان دینے کے لیے کورس میں کم از کم 80٪ حاضری ضروری ہے۔",
+    "ra": "Final exam dene ke liye course mein kam az kam 80% hazri zaroori hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "attendance",
+        "attendance policy",
+        "what is the attendance policy",
+        "minimum attendance",
+        "attendance required",
+        "attendance for finals"
+      ],
+      "ur": [
+        "حاضری کتنی چاہیے",
+        "کتنی حاضری ضروری ہے"
+      ],
+      "roman": [
+        "hazri kitni chahiye",
+        "meri hazri kitni chahiye"
+      ],
+      "pa-PK": [
+        "kinni hazri chahidi ae",
+        "کنی حاضری چاہیدی اے",
+        "حاضری کنی چاہیدی اے"
+      ],
+      "pa-IN": [
+        "ਕਿੰਨੀ ਹਾਜ਼ਰੀ ਚਾਹੀਦੀ ਹੈ"
+      ]
+    },
+    "pa": [
+      "فائنل امتحان وچ بیٹھن لئی ہر کورس وچ گھٹ توں گھٹ 80% حاضری ضروری اے۔",
+      "ਫਾਈਨਲ ਇਮਤਿਹਾਨ ਵਿੱਚ ਬੈਠਣ ਲਈ ਹਰ ਕੋਰਸ ਵਿੱਚ ਘੱਟੋ ਘੱਟ 80% ਹਾਜ਼ਰੀ ਜ਼ਰੂਰੀ ਹੈ।"
+    ]
+  },
+  {
+    "id": "ACP-02",
+    "q": "Can I take leave at LGU?",
+    "uq": "کیا ایل جی یو میں چھٹی مل سکتی ہے؟",
+    "rq": "kya LGU mein chutti mil sakti hai?",
+    "answer": "No, LGU has no leave system; every absence counts within the 20% limit.",
+    "ua": "نہیں، ایل جی یو میں چھٹی کا نظام نہیں۔ ہر غیرحاضری 20٪ کی حد میں شمار ہوتی ہے۔",
+    "ra": "Nahi, LGU mein chutti ka system nahi. Har ghair hazri 20% ki had mein shumar hoti hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "medical leave",
+        "sick leave"
+      ]
+    },
+    "pa": [
+      "ایل جی یو وچ چھٹی دا وکھرا نظام نئیں۔ ہر غیر حاضری 20% دی حد وچ گِنی جاندی اے۔",
+      "ਐਲ ਜੀ ਯੂ ਵਿੱਚ ਛੁੱਟੀ ਦਾ ਵੱਖਰਾ ਪ੍ਰਬੰਧ ਨਹੀਂ। ਹਰ ਗ਼ੈਰਹਾਜ਼ਰੀ 20% ਦੀ ਹੱਦ ਵਿੱਚ ਗਿਣੀ ਜਾਂਦੀ ਹੈ।"
+    ]
+  },
+  {
+    "id": "ACP-03",
+    "q": "What if I miss classes due to illness or an emergency?",
+    "uq": "بیماری یا ایمرجنسی میں کلاس مس ہو جائے تو؟",
+    "rq": "bimari ya emergency mein class miss ho jaye to?",
+    "answer": "It still counts as an absence within the 20% limit; the teacher may give makeup classes with HOD and Dean approval.",
+    "ua": "یہ بھی 20٪ کی حد میں غیرحاضری شمار ہوتی ہے۔ استاد HOD اور ڈین کی منظوری سے میک اپ کلاس دے سکتا ہے۔",
+    "ra": "Yeh bhi 20% ki had mein ghair hazri shumar hoti hai. Ustad HOD aur Dean ki manzoori se makeup class de sakta hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "medical certificate for absence",
+        "missed classes due to illness"
+      ]
+    },
+    "pa": []
+  },
+  {
+    "id": "ACP-04",
+    "q": "What is attendance probation?",
+    "uq": "اٹینڈنس پروبیشن کیا ہے؟",
+    "rq": "attendance probation kya hai?",
+    "answer": "It is a warning stage before a course is withheld: two probations for 2, 3 and 4 credit-hour courses, one for 1 credit-hour courses.",
+    "ua": "یہ کورس روکنے سے پہلے وارننگ ہے۔ 2، 3 اور 4 کریڈٹ آور کورسز میں دو پروبیشن، اور 1 کریڈٹ آور میں ایک۔",
+    "ra": "Yeh course rokne se pehle warning hai. 2, 3 aur 4 credit hour courses mein do probation, aur 1 credit hour mein ek.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-05",
+    "q": "What is an SF grade?",
+    "uq": "ایس ایف گریڈ کیا ہے؟",
+    "rq": "SF grade kya hai?",
+    "answer": "SF means failure due to short attendance; it counts like an F and you must repeat the course.",
+    "ua": "SF کم حاضری کی وجہ سے فیل ہے۔ یہ F کی طرح شمار ہوتا ہے اور کورس دوبارہ کرنا پڑتا ہے۔",
+    "ra": "SF kam hazri ki wajah se fail hai. Yeh F ki tarah shumar hota hai aur course dobara karna parta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-06",
+    "q": "Can attendance be relaxed to 75%?",
+    "uq": "کیا حاضری 75٪ تک نرم ہو سکتی ہے؟",
+    "rq": "kya hazri 75% tak narm ho sakti hai?",
+    "answer": "Yes, the Dean can relax it to 75% in exceptional cases if the HOD recommends.",
+    "ua": "ہاں، غیر معمولی صورت میں HOD کی سفارش پر ڈین 75٪ تک نرمی کر سکتا ہے۔",
+    "ra": "Haan, ghair mamooli soorat mein HOD ki sifarish par Dean 75% tak narmi kar sakta hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "75% attendance exception",
+        "dean relaxation attendance",
+        "attendance relaxation",
+        "attendance exception"
+      ]
+    },
+    "pa": [
+      "خاص حالتاں وچ جے شعبے دا سربراہ سفارش کرے تاں ڈین حاضری دی حد 75% تک گھٹا سکدا اے۔",
+      "ਖ਼ਾਸ ਹਾਲਾਤ ਵਿੱਚ ਵਿਭਾਗ ਦੇ ਮੁਖੀ ਦੀ ਸਿਫ਼ਾਰਸ਼ ਉੱਤੇ ਡੀਨ ਹਾਜ਼ਰੀ ਦੀ ਹੱਦ 75% ਤੱਕ ਘਟਾ ਸਕਦਾ ਹੈ।"
+    ]
+  },
+  {
+    "id": "ACP-07",
+    "q": "Can I freeze a semester?",
+    "uq": "کیا سمسٹر فریز کر سکتا ہوں؟",
+    "rq": "kya semester freeze kar sakta hon?",
+    "answer": "Yes, before classes begin, for acute domestic problems or valid difficulties, if you passed the previous finals and are in good standing.",
+    "ua": "ہاں، کلاسز شروع ہونے سے پہلے، شدید گھریلو مسئلے یا جائز مشکل پر، اگر پچھلے فائنل پاس ہوں اور ریکارڈ ٹھیک ہو۔",
+    "ra": "Haan, classes shuru hone se pehle, shadeed gharailu masle ya jaiz mushkil par, agar pichle final pass hon aur record theek ho.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-08",
+    "q": "Who approves a semester freeze?",
+    "uq": "سمسٹر فریز کون منظور کرتا ہے؟",
+    "rq": "semester freeze kon manzoor karta hai?",
+    "answer": "Your HOD and Dean recommend it, the Vice Chancellor approves it, and the Registrar issues the notification.",
+    "ua": "HOD اور ڈین سفارش کرتے ہیں، وائس چانسلر منظوری دیتا ہے، اور رجسٹرار نوٹیفکیشن جاری کرتا ہے۔",
+    "ra": "HOD aur Dean sifarish karte hain, Vice Chancellor manzoori deta hai, aur Registrar notification jari karta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-09",
+    "q": "How many semesters can I freeze?",
+    "uq": "کتنے سمسٹر فریز ہو سکتے ہیں؟",
+    "rq": "kitne semester freeze ho sakte hain?",
+    "answer": "You cannot freeze more than two consecutive regular semesters.",
+    "ua": "دو سے زیادہ لگاتار ریگولر سمسٹر فریز نہیں ہو سکتے۔",
+    "ra": "Do se zyada lagatar regular semester freeze nahi ho sakte.",
+    "place_id": "",
+    "aliases": {},
+    "pa": [
+      "تسی لگاتار دو توں ودھ ریگولر سمسٹر فریز نئیں کر سکدے۔",
+      "ਤੁਸੀਂ ਲਗਾਤਾਰ ਦੋ ਤੋਂ ਵੱਧ ਰੈਗੂਲਰ ਸਮੈਸਟਰ ਫ਼ਰੀਜ਼ ਨਹੀਂ ਕਰ ਸਕਦੇ।"
+    ]
+  },
+  {
+    "id": "ACP-10",
+    "q": "What do I lose while my semester is frozen?",
+    "uq": "فریز سمسٹر میں کیا بند ہوتا ہے؟",
+    "rq": "freeze semester mein kya band hota hai?",
+    "answer": "You temporarily lose studentship, so hostel, transport, library and medical facilities stop, and the semester still counts toward your maximum degree time.",
+    "ua": "عارضی طور پر اسٹوڈنٹ شپ ختم ہوتی ہے، اس لیے ہاسٹل، ٹرانسپورٹ، لائبریری اور میڈیکل سہولت رک جاتی ہے، اور یہ سمسٹر ڈگری کی زیادہ سے زیادہ مدت میں شمار ہوتا ہے۔",
+    "ra": "Arzi tor par studentship khatam hoti hai, is liye hostel, transport, library aur medical sahulat ruk jati hai, aur yeh semester degree ki maximum muddat mein shumar hota hai.",
+    "place_id": "library",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-11",
+    "q": "Can I withdraw from a whole semester?",
+    "uq": "کیا پورا سمسٹر چھوڑ سکتا ہوں؟",
+    "rq": "kya poora semester chor sakta hon?",
+    "answer": "Yes, before the tenth week of classes, only once in your degree, with approval up to the Vice Chancellor; the fee is not refunded.",
+    "ua": "ہاں، کلاسز کے دسویں ہفتے سے پہلے، ڈگری میں صرف ایک بار، وائس چانسلر تک منظوری سے۔ فیس واپس نہیں ہوتی۔",
+    "ra": "Haan, classes ke 10ven hafte se pehle, degree mein sirf ek bar, Vice Chancellor tak manzoori se. Fee wapas nahi hoti.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-12",
+    "q": "How do I withdraw from a course?",
+    "uq": "کورس کیسے وڈرا کروں؟",
+    "rq": "course kaise withdraw karun?",
+    "answer": "Get your HOD's permission, normally within 4 to 6 weeks of classes starting; you receive a W grade.",
+    "ua": "HOD کی اجازت لیں، عام طور پر کلاسز شروع ہونے کے 4 سے 6 ہفتوں میں۔ W گریڈ ملتا ہے۔",
+    "ra": "HOD ki ijazat lein, aam tor par classes shuru hone ke 4 se 6 hafton mein. W grade milta hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "how can i withdraw a course",
+        "course withdrawal",
+        "withdraw a course",
+        "how do i withdraw a course"
+      ]
+    },
+    "pa": []
+  },
+  {
+    "id": "ACP-13",
+    "q": "How many courses can I withdraw from?",
+    "uq": "کتنے کورس وڈرا ہو سکتے ہیں؟",
+    "rq": "kitne course withdraw ho sakte hain?",
+    "answer": "At most 2 courses per semester and 4 W grades in your whole degree.",
+    "ua": "ایک سمسٹر میں زیادہ سے زیادہ 2 کورس، اور پوری ڈگری میں 4 W گریڈ۔",
+    "ra": "Ek semester mein zyada se zyada 2 course, aur poori degree mein 4 W grade.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-14",
+    "q": "When is my enrollment cancelled?",
+    "uq": "انرولمنٹ کب کینسل ہوتی ہے؟",
+    "rq": "enrollment kab cancel hoti hai?",
+    "answer": "If you are absent for 30 or more days without a documented reason, it is cancelled automatically.",
+    "ua": "اگر 30 یا زیادہ دن بغیر تحریری وجہ کے غیر حاضر رہیں تو انرولمنٹ خود بخود کینسل ہو جاتی ہے۔",
+    "ra": "Agar 30 ya zyada din baghair tehreeri wajah ke ghair hazir rahein to enrollment khud bakhud cancel ho jati hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-15",
+    "q": "How can I get my cancelled enrollment back?",
+    "uq": "کینسل انرولمنٹ کیسے واپس ملے؟",
+    "rq": "cancel enrollment kaise wapas mile?",
+    "answer": "Apply for reinstatement and pay 100% of the current admission fee plus dues; it is allowed only twice in your degree.",
+    "ua": "بحالی کی درخواست دیں اور موجودہ ایڈمیشن فیس کا 100٪ جمع واجبات ادا کریں۔ ڈگری میں صرف دو بار اجازت ہے۔",
+    "ra": "Bahali ki darkhwast dein aur mojooda admission fee ka 100% jama wajbat ada karein. Degree mein sirf do bar ijazat hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-16",
+    "q": "What do I need to get my BS degree?",
+    "uq": "بی ایس ڈگری کے لیے کیا چاہیے؟",
+    "rq": "BS degree ke liye kya chahiye?",
+    "answer": "Required credit hours, CGPA of at least 2.00, no uncleared F, SF, I or W in required courses, completed project/internship/thesis where applicable, and clearance.",
+    "ua": "مطلوبہ کریڈٹ آورز، کم از کم 2.00 سی جی پی اے، مطلوبہ کورسز میں F، SF، I یا W نہ ہو، جہاں لازم ہو پروجیکٹ، انٹرنشپ یا تھیسس مکمل ہو، اور کلیئرنس ہو۔",
+    "ra": "Matlab credit hours, kam az kam 2.00 CGPA, matlab courses mein F, SF, I ya W na ho, jahan lazmi ho project, internship ya thesis mukammal ho, aur clearance ho.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-17",
+    "q": "How long are semesters and the BS program?",
+    "uq": "سمسٹر اور بی ایس کتنے عرصے کے ہوتے ہیں؟",
+    "rq": "semester aur BS kitne arse ke hote hain?",
+    "answer": "Fall and Spring last 16 to 18 weeks, summer about 8 weeks, and a BS is 8 semesters (4 years).",
+    "ua": "فال اور اسپرنگ 16 سے 18 ہفتے، سمر تقریباً 8 ہفتے، اور بی ایس 8 سمسٹر یعنی 4 سال ہے۔",
+    "ra": "Fall aur Spring 16 se 18 hafte, summer taqreeban 8 hafte, aur BS 8 semester yani 4 saal hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ACP-18",
+    "q": "How do I register for a thesis or research project and what if I need more time?",
+    "uq": "تھیسس یا ریسرچ پروجیکٹ کیسے رجسٹر کروں؟",
+    "rq": "thesis ya research project kaise register karun?",
+    "answer": "Register after completing the required prerequisite and corequisite courses; the first extension is free, later ones cost three credit hours each.",
+    "ua": "لازمی پری ریکوزٹ اور کو ریکوزٹ کورسز مکمل کرنے کے بعد رجسٹر کریں۔ پہلی ایکسٹینشن مفت ہے، اس کے بعد ہر ایکسٹینشن تین کریڈٹ آورز کی فیس پر ہے۔",
+    "ra": "Lazmi prerequisite aur corequisite courses mukammal karne ke baad register karein. Pehli extension muft hai, us ke baad har extension 3 credit hours ki fee par hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-01",
+    "q": "When are exam date sheets issued?",
+    "uq": "امتحان کی ڈیٹ شیٹ کب آتی ہے؟",
+    "rq": "exam ki date sheet kab aati hai?",
+    "answer": "The Examination branch issues a schedule each semester, and date sheets are published well in advance on online portals or notice boards.",
+    "ua": "ایگزامینیشن برانچ ہر سمسٹر شیڈول جاری کرتی ہے، اور ڈیٹ شیٹ پہلے آن لائن پورٹل یا نوٹس بورڈ پر لگتی ہے۔",
+    "ra": "Examination branch har semester schedule jari karti hai, aur date sheet pehle online portal ya notice board par lagti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": [
+      "امتحان برانچ ہر سمسٹر دا شیڈول جاری کردی اے۔ ڈیٹ شیٹ پہلے ای پورٹل یا نوٹس بورڈ اُتے لگ جاندی اے۔",
+      "ਇਮਤਿਹਾਨ ਸ਼ਾਖਾ ਹਰ ਸਮੈਸਟਰ ਦਾ ਪ੍ਰੋਗਰਾਮ ਜਾਰੀ ਕਰਦੀ ਹੈ। ਡੇਟ ਸ਼ੀਟ ਪਹਿਲਾਂ ਹੀ ਪੋਰਟਲ ਜਾਂ ਨੋਟਿਸ ਬੋਰਡ ਉੱਤੇ ਲੱਗ ਜਾਂਦੀ ਹੈ।"
+    ]
+  },
+  {
+    "id": "EXM-02",
+    "q": "Where do I download my roll number slip?",
+    "uq": "رول نمبر سلپ کہاں سے ڈاؤن لوڈ کروں؟",
+    "rq": "roll number slip kahan se download karun?",
+    "answer": "Download it from the ERP portal.",
+    "ua": "ERP پورٹل سے ڈاؤن لوڈ کریں۔",
+    "ra": "ERP portal se download karein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-03",
+    "q": "Why can't I download my roll number slip?",
+    "uq": "رول نمبر سلپ ڈاؤن لوڈ کیوں نہیں ہوتی؟",
+    "rq": "roll number slip download kyon nahi hoti?",
+    "answer": "You must clear your fee dues first.",
+    "ua": "پہلے فیس کے بقایا جات ختم کریں۔",
+    "ra": "Pehle fee ke baqaya jaat khatam karein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-04",
+    "q": "What does 'not allowed' on my roll number slip mean?",
+    "uq": "رول نمبر سلپ پر ناٹ الاؤڈ کا کیا مطلب ہے؟",
+    "rq": "roll slip par not allowed ka kya matlab hai?",
+    "answer": "Your attendance is short in that subject, so you cannot sit that paper.",
+    "ua": "اس سبجیکٹ میں حاضری کم ہے، اس لیے وہ پیپر نہیں دے سکتے۔",
+    "ra": "Us subject mein hazri kam hai, is liye woh paper nahi de sakte.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-05",
+    "q": "What should I bring to the exam hall?",
+    "uq": "امتحان ہال میں کیا لے کر جاؤں؟",
+    "rq": "exam hall mein kya le kar jaun?",
+    "answer": "Your admit card and university ID; mobile phones, bags and books are not allowed.",
+    "ua": "ایڈمٹ کارڈ اور یونیورسٹی آئی ڈی ساتھ لائیں۔ موبائل، بیگ اور کتابیں منع ہیں۔",
+    "ra": "Admit card aur university ID sath layein. Mobile, bag aur kitabein mana hain.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-06",
+    "q": "How early must I arrive for an exam?",
+    "uq": "امتحان سے کتنی دیر پہلے پہنچوں؟",
+    "rq": "exam se kitni der pehle pahunchun?",
+    "answer": "At least 15 minutes early, and you cannot enter more than 30 minutes after the exam starts.",
+    "ua": "کم از کم 15 منٹ پہلے پہنچیں، اور امتحان شروع ہونے کے 30 منٹ بعد داخلہ نہیں ملتا۔",
+    "ra": "Kam az kam 15 minute pehle pahunchein, aur exam shuru hone ke 30 minute baad dakhla nahi milta.",
+    "place_id": "",
+    "aliases": {},
+    "pa": [
+      "گھٹ توں گھٹ 15 منٹ پہلاں آؤ۔ امتحان شروع ہون توں 30 منٹ بعد داخلہ نئیں ملدا۔",
+      "ਘੱਟੋ ਘੱਟ 15 ਮਿੰਟ ਪਹਿਲਾਂ ਆਓ। ਇਮਤਿਹਾਨ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ 30 ਮਿੰਟ ਬਾਅਦ ਦਾਖ਼ਲਾ ਨਹੀਂ ਮਿਲਦਾ।"
+    ]
+  },
+  {
+    "id": "EXM-07",
+    "q": "Can I use notes or books in an exam?",
+    "uq": "کیا امتحان میں نوٹس یا کتاب استعمال کر سکتا ہوں؟",
+    "rq": "kya exam mein notes ya kitab istemal kar sakta hon?",
+    "answer": "Only materials your teacher or invigilator announces in advance; anything else is prohibited.",
+    "ua": "صرف وہی مواد جس کا استاد یا انویجیلیٹر پہلے اعلان کر دے، باقی سب منع ہے۔",
+    "ra": "Sirf wohi material jis ka ustad ya invigilator pehle elan kar de, baqi sab mana hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-08",
+    "q": "What counts as unfair means?",
+    "uq": "انفئیر مینز کیا ہے؟",
+    "rq": "unfair means kya hai?",
+    "answer": "Trying to see the paper early, unauthorized material, communicating during the exam, or unauthorized entry into faculty offices to tamper with records.",
+    "ua": "پیپر پہلے دیکھنے کی کوشش، غیر مجاز مواد، امتحان کے دوران بات چیت، یا ریکارڈ میں رد و بدل کے لیے فیکلٹی دفتر میں بغیر اجازت داخلہ۔",
+    "ra": "Paper pehle dekhne ki koshish, ghair mujaz material, exam ke doran baat cheet, ya record mein radd o badal ke liye faculty office mein baghair ijazat dakhla.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-09",
+    "q": "Who handles unfair means cases?",
+    "uq": "انفئیر مینز کا کیس کون سنتا ہے؟",
+    "rq": "unfair means ka case kon sunta hai?",
+    "answer": "A four-member committee formed by the Vice Chancellor; penalties range from a fine and warning to an F grade and expulsion.",
+    "ua": "وائس چانسلر کی چار رکنی کمیٹی۔ سزا جرمانے اور وارننگ سے لے کر F گریڈ اور اخراج تک ہو سکتی ہے۔",
+    "ra": "Vice Chancellor ki 4 rukni committee. Saza jurmane aur warning se le kar F grade aur ikhraj tak ho sakti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-10",
+    "q": "What is the penalty for having a phone or notes in the exam?",
+    "uq": "امتحان میں فون یا نوٹس کی سزا کیا ہے؟",
+    "rq": "exam mein phone ya notes ki saza kya hai?",
+    "answer": "Irrelevant notes or a switched-off phone: minimum Rs. 3,000 fine and warning; relevant notes or a switched-on phone: paper cancellation and minimum Rs. 5,000 fine.",
+    "ua": "غیر متعلق نوٹس یا بند فون: کم از کم 3000 روپے جرمانہ اور وارننگ۔ متعلقہ نوٹس یا آن فون: پیپر کینسل اور کم از کم 5000 روپے جرمانہ۔",
+    "ra": "Ghair mutaliq notes ya band phone: kam az kam 3000 rupay jurmana aur warning. Mutaliqa notes ya on phone: paper cancel aur kam az kam 5000 rupay jurmana.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-11",
+    "q": "What is the penalty for impersonation or bringing weapons?",
+    "uq": "نقلی امیدوار یا ہتھیار لانے کی سزا کیا ہے؟",
+    "rq": "naqli ummeedwar ya hathiyar lane ki saza kya hai?",
+    "answer": "F in all subjects, minimum Rs. 10,000 fine, a warning letter and expulsion from the university.",
+    "ua": "تمام سبجیکٹس میں F، کم از کم 10000 روپے جرمانہ، وارننگ لیٹر اور یونیورسٹی سے اخراج۔",
+    "ra": "Tamam subjects mein F, kam az kam 10000 rupay jurmana, warning letter aur university se ikhraj.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-12",
+    "q": "What if I miss a mid-term or final exam?",
+    "uq": "مڈ یا فائنل مس ہو جائے تو؟",
+    "rq": "mid ya final miss ho jaye to?",
+    "answer": "With an accepted reason (medical, family death, etc.) you get Grade I and a make-up exam within two weeks, costing Rs. 5,000 for one subject or Rs. 10,000 for more.",
+    "ua": "منظور شدہ وجہ، جیسے میڈیکل یا گھر میں موت، پر Grade I اور دو ہفتوں میں میک اپ امتحان۔ ایک سبجیکٹ 5000 روپے، زیادہ سبجیکٹ 10000 روپے۔",
+    "ra": "Manzoor shuda wajah, jaise medical ya ghar mein maut, par Grade I aur do hafton mein makeup exam. Ek subject 5000 rupay, zyada subjects 10000 rupay.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-13",
+    "q": "Where can I see my results?",
+    "uq": "رزلٹ کہاں دیکھوں؟",
+    "rq": "result kahan dekhon?",
+    "answer": "Log into the student portal; the official result gazette is on www.lgu.edu.pk.",
+    "ua": "اسٹوڈنٹ پورٹل پر لاگ ان کریں۔ سرکاری رزلٹ گزٹ www.lgu.edu.pk پر ہے۔",
+    "ra": "Student portal par log in karein. Sarkari result gazette www.lgu.edu.pk par hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-14",
+    "q": "Can I see my checked answer script?",
+    "uq": "کیا چیک شدہ کاپی دیکھ سکتا ہوں؟",
+    "rq": "kya check shuda copy dekh sakta hon?",
+    "answer": "Yes, faculty let students review answer scripts after mid-term and final exams and give feedback.",
+    "ua": "ہاں، فیکلٹی مڈ اور فائنل کے بعد طلبہ کو کاپیاں دکھاتی ہے اور فیڈبیک دیتی ہے۔",
+    "ra": "Haan, faculty mid aur final ke baad talaba ko copies dikhati hai aur feedback deti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-15",
+    "q": "How do I get a semester result card?",
+    "uq": "سمسٹر رزلٹ کارڈ کیسے ملے؟",
+    "rq": "semester result card kaise mile?",
+    "answer": "Submit the request form with one CNIC copy: Rs. 500 for 3 to 5 days, or Rs. 1,000 urgent for 1 to 2 days.",
+    "ua": "درخواست فارم اور ایک CNIC کاپی جمع کریں۔ 3 سے 5 دن میں 500 روپے، یا 1 سے 2 دن کا ارجنٹ 1000 روپے۔",
+    "ra": "Darkhwast form aur ek CNIC copy jama karein. 3 se 5 din mein 500 rupay, ya 1 se 2 din ka urgent 1000 rupay.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-16",
+    "q": "How do I get my final transcript?",
+    "uq": "فائنل ٹرانسکرپٹ کیسے ملے؟",
+    "rq": "final transcript kaise mile?",
+    "answer": "Submit the final transcript form to the Examination office with your documents and charges; it takes seven days if the clearance form is submitted.",
+    "ua": "ایگزامینیشن آفس میں فائنل ٹرانسکرپٹ فارم، دستاویزات اور چارجز جمع کریں۔ کلیئرنس فارم کے ساتھ سات دن لگتے ہیں۔",
+    "ra": "Examination office mein final transcript form, dastavezat aur charges jama karein. Clearance form ke sath 7 din lagte hain.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "transcript",
+        "final transcript",
+        "how do i get my transcript"
+      ]
+    },
+    "pa": [
+      "فائنل ٹرانسکرپٹ دا فارم، کاغذ تے فیس امتحان دفتر وچ جمع کراؤ۔ کلیئرنس فارم جمع ہووے تاں ست دن لگدے نیں۔",
+      "ਫਾਈਨਲ ਟ੍ਰਾਂਸਕ੍ਰਿਪਟ ਦਾ ਫਾਰਮ, ਕਾਗਜ਼ ਤੇ ਫ਼ੀਸ ਇਮਤਿਹਾਨ ਦਫ਼ਤਰ ਵਿੱਚ ਜਮ੍ਹਾਂ ਕਰਾਓ। ਕਲੀਅਰੈਂਸ ਫਾਰਮ ਜਮ੍ਹਾਂ ਹੋਵੇ ਤਾਂ ਸੱਤ ਦਿਨ ਲੱਗਦੇ ਹਨ।"
+    ]
+  },
+  {
+    "id": "EXM-17",
+    "q": "How do I get my degree attested or verified?",
+    "uq": "ڈگری کی تصدیق کیسے کراؤں؟",
+    "rq": "degree ki tasdeeq kaise karaun?",
+    "answer": "Submit the application with your result copies and CNIC: Rs. 800 walk-in or Rs. 1,000 courier per original, taking 7 working days (3 if urgent).",
+    "ua": "درخواست، رزلٹ کاپیاں اور CNIC جمع کریں۔ ہر اصل کے لیے واک ان 800 روپے یا کورئیر 1000 روپے، 7 ورکنگ ڈے، ارجنٹ پر 3۔",
+    "ra": "Darkhwast, result copies aur CNIC jama karein. Har asal ke liye walk-in 800 rupay ya courier 1000 rupay, 7 working days, urgent par 3.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "EXM-18",
+    "q": "Can I get a writer or extra time if I have a disability?",
+    "uq": "معذوری پر رائٹر یا اضافی وقت مل سکتا ہے؟",
+    "rq": "mazori par writer ya izafi waqt mil sakta hai?",
+    "answer": "Yes, with a medical certificate and Vice Chancellor approval you get a writer plus 30 extra minutes in mid-terms and 60 in finals.",
+    "ua": "ہاں، میڈیکل سرٹیفکیٹ اور وائس چانسلر کی منظوری سے رائٹر ملتا ہے، مڈ میں 30 اور فائنل میں 60 اضافی منٹ۔",
+    "ra": "Haan, medical certificate aur Vice Chancellor ki manzoori se writer milta hai, mid mein 30 aur final mein 60 izafi minute.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-01",
+    "q": "How can I pay my fee?",
+    "uq": "فیس کیسے جمع کراؤں؟",
+    "rq": "fee kaise jama karun?",
+    "answer": "Pay online through 1Bill (updates at once) or with a challan at designated banks (updates within two working days).",
+    "ua": "1Bill سے آن لائن جمع کریں، فوراً اپ ڈیٹ ہو جاتا ہے، یا نامزد بینک میں چالان سے، دو ورکنگ ڈے میں اپ ڈیٹ ہوتا ہے۔",
+    "ra": "1Bill se online jama karein, foran update ho jata hai, ya namzad bank mein challan se, do working days mein update hota hai.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "how can i pay my fee challan",
+        "how do i pay my fee challan",
+        "fee payment",
+        "how to pay fee"
+      ]
+    },
+    "pa": [
+      "1Bill نال آن لائن فیس فوراً اپڈیٹ ہوندی اے۔ مقررہ بینک وچ چالان نال دو کم والے دن لگ سکدے نیں۔",
+      "1Bill ਨਾਲ ਆਨਲਾਈਨ ਫ਼ੀਸ ਤੁਰੰਤ ਅੱਪਡੇਟ ਹੁੰਦੀ ਹੈ। ਨਿਰਧਾਰਤ ਬੈਂਕ ਵਿੱਚ ਚਲਾਨ ਨਾਲ ਦੋ ਕੰਮ ਵਾਲੇ ਦਿਨ ਲੱਗ ਸਕਦੇ ਹਨ।"
+    ]
+  },
+  {
+    "id": "FEE-02",
+    "q": "How is the regular semester fee charged?",
+    "uq": "ریگولر سمسٹر فیس کیسے لگتی ہے؟",
+    "rq": "regular semester fee kaise lagti hai?",
+    "answer": "Per credit hour as per the approved fee structure, and it is non-refundable.",
+    "ua": "منظور شدہ فیس سٹرکچر کے مطابق فی کریڈٹ آور لگتی ہے، اور یہ واپس نہیں ہوتی۔",
+    "ra": "Manzoor shuda fee structure ke mutabiq per credit hour lagti hai, aur yeh wapas nahi hoti.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-03",
+    "q": "Can I register if I have unpaid dues?",
+    "uq": "بقایا جات ہوں تو رجسٹر ہو سکتا ہوں؟",
+    "rq": "baqaya hon to register ho sakta hon?",
+    "answer": "No, outstanding dues block registration for regular and summer semesters.",
+    "ua": "نہیں، بقایا جات ریگولر اور سمر دونوں سمسٹر کی رجسٹریشن روک دیتے ہیں۔",
+    "ra": "Nahi, baqaya jaat regular aur summer dono semester ki registration rok dete hain.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-04",
+    "q": "Do I get a refund if I withdraw after admission?",
+    "uq": "داخلے کے بعد وڈرا پر رقم واپس ملتی ہے؟",
+    "rq": "dakhle ke baad withdraw par raqam wapas milti hai?",
+    "answer": "Yes: 100% within 7 days, 50% from day 8 to 15, and nothing after the 15th day of classes.",
+    "ua": "ہاں: 7 دن کے اندر 100٪، 8 سے 15 دن 50٪، اور کلاسز کے 15ویں دن کے بعد کچھ نہیں۔",
+    "ra": "Haan: 7 din ke andar 100%, 8 se 15 din 50%, aur classes ke 15ven din ke baad kuch nahi.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-05",
+    "q": "Do I get a refund if I drop a course myself?",
+    "uq": "خود کورس ڈراپ کروں تو فیس واپس ملتی ہے؟",
+    "rq": "khud course drop karun to fee wapas milti hai?",
+    "answer": "Full refund up to day 7, half from day 8 to 15, none from day 16; if LGU cancels the course there is no cancellation fee.",
+    "ua": "7ویں دن تک پوری، 8 سے 15 آدھی، 16ویں دن سے نہیں۔ اگر ایل جی یو کورس کینسل کرے تو کینسل فیس نہیں لگتی۔",
+    "ra": "7ven din tak poori, 8 se 15 aadhi, 16ven din se nahi. Agar LGU course cancel kare to cancel fee nahi lagti.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-06",
+    "q": "What happens to my fee if I freeze a semester?",
+    "uq": "سمسٹر فریز پر فیس کا کیا ہوتا ہے؟",
+    "rq": "semester freeze par fee ka kya hota hai?",
+    "answer": "The fee you paid is carried forward to the next semester.",
+    "ua": "ادا شدہ فیس اگلے سمسٹر میں آگے چلی جاتی ہے۔",
+    "ra": "Ada shuda fee agle semester mein aage chali jati hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-07",
+    "q": "Is my fee refunded if I withdraw or my enrollment is cancelled?",
+    "uq": "سمسٹر وڈرا یا انرولمنٹ کینسل پر فیس واپس ہوتی ہے؟",
+    "rq": "semester withdraw ya enrollment cancel par fee wapas hoti hai?",
+    "answer": "No, fees are not refunded or carried forward for semester withdrawal, course withdrawal or enrollment cancellation.",
+    "ua": "نہیں، سمسٹر وڈرا، کورس وڈرا یا انرولمنٹ کینسل پر فیس نہ واپس ہوتی ہے نہ آگے چلتی ہے۔",
+    "ra": "Nahi, semester withdraw, course withdraw ya enrollment cancel par fee na wapas hoti hai na aage chalti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-08",
+    "q": "What are the summer semester fee rules?",
+    "uq": "سمر سمسٹر کی فیس کے اصول کیا ہیں؟",
+    "rq": "summer semester ki fee ke usool kya hain?",
+    "answer": "Summer fee is charged per credit hour at the summer rate, with no installments, no scholarship and no refund.",
+    "ua": "سمر فیس فی کریڈٹ آور سمر ریٹ پر لگتی ہے، قسط نہیں، اسکالرشپ نہیں، اور ریفنڈ نہیں۔",
+    "ra": "Summer fee per credit hour summer rate par lagti hai, qist nahi, scholarship nahi, aur refund nahi.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-09",
+    "q": "Which scholarships does LGU offer?",
+    "uq": "ایل جی یو کون سی اسکالرشپ دیتا ہے؟",
+    "rq": "LGU kon si scholarship deta hai?",
+    "answer": "Six kinds: merit, defence-based, Garrisonian/kinship, LGU employees, sports (SDGs) and need-based.",
+    "ua": "چھ قسم: میرٹ، ڈیفنس، گیریسنین یا کن شپ، ایل جی یو ملازمین، اسپورٹس SDGs، اور نیڈ بیسڈ۔",
+    "ra": "Chhe qism: merit, defence, Garrisonian ya kinship, LGU employees, sports SDGs, aur need-based.",
+    "place_id": "",
+    "aliases": {},
+    "pa": [
+      "چھ قسماں نیں۔ میرٹ، دفاع، گیریژنین یا رشتے داری، ملازم، کھیڈاں تے لوڑ دی بنیاد اُتے۔",
+      "ਛੇ ਕਿਸਮਾਂ ਹਨ। ਮੈਰਿਟ, ਰੱਖਿਆ, ਗੈਰੀਜ਼ਨੀਅਨ ਜਾਂ ਰਿਸ਼ਤੇਦਾਰੀ, ਮੁਲਾਜ਼ਮ, ਖੇਡਾਂ ਤੇ ਲੋੜ ਦੇ ਆਧਾਰ ਉੱਤੇ।"
+    ]
+  },
+  {
+    "id": "FEE-10",
+    "q": "What is the merit scholarship for CS, IT and SE?",
+    "uq": "سی ایس، آئی ٹی اور ایس ای کی میرٹ اسکالرشپ کیا ہے؟",
+    "rq": "CS IT SE ki merit scholarship kya hai?",
+    "answer": "85% or more in Intermediate gets 50% tuition exemption and board position holders get 100%; keep an SGPA of 3.5 or above.",
+    "ua": "انٹرمیڈیٹ میں 85٪ یا زیادہ پر 50٪ ٹیوشن چھوٹ، اور بورڈ پوزیشن پر 100٪۔ SGPA 3.5 یا زیادہ رکھیں۔",
+    "ra": "Intermediate mein 85% ya zyada par 50% tuition chhoot, aur board position par 100%. SGPA 3.5 ya zyada rakhein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-11",
+    "q": "What is the merit scholarship for other faculties?",
+    "uq": "باقی فیکلٹیز کی میرٹ اسکالرشپ کیا ہے؟",
+    "rq": "baqi faculties ki merit scholarship kya hai?",
+    "answer": "Intermediate 80% to 84.99% gets 25%, 85% to 99% gets 50%, and board position holders get 100%; keep an SGPA of 3.5 or above.",
+    "ua": "انٹرمیڈیٹ 80٪ سے 84.99٪ پر 25٪، 85٪ سے 99٪ پر 50٪، اور بورڈ پوزیشن پر 100٪۔ SGPA 3.5 یا زیادہ رکھیں۔",
+    "ra": "Intermediate 80% se 84.99% par 25%, 85% se 99% par 50%, aur board position par 100%. SGPA 3.5 ya zyada rakhein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-12",
+    "q": "Is there a scholarship for department toppers?",
+    "uq": "ڈیپارٹمنٹ ٹاپر کو اسکالرشپ ملتی ہے؟",
+    "rq": "department topper ko scholarship milti hai?",
+    "answer": "Yes, the 1st position holder in a semester (SGPA at least 3.8) gets a 50% scholarship for the next semester only.",
+    "ua": "ہاں، سمسٹر میں پہلی پوزیشن، SGPA کم از کم 3.8، کو اگلے سمسٹر کے لیے 50٪ اسکالرشپ ملتی ہے، صرف ایک سمسٹر۔",
+    "ra": "Haan, semester mein pehli position, SGPA kam az kam 3.8, ko agle semester ke liye 50% scholarship milti hai, sirf ek semester.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-13",
+    "q": "Is there a scholarship for defence personnel's children?",
+    "uq": "ڈیفنس اہلکاروں کے بچوں کی اسکالرشپ کیا ہے؟",
+    "rq": "defence ke bachon ki scholarship kya hai?",
+    "answer": "Yes, 100 wards of defence personnel get a 10% tuition waiver for BS programs.",
+    "ua": "ہاں، ڈیفنس اہلکاروں کے 100 وارڈز کو بی ایس میں 10٪ ٹیوشن چھوٹ ملتی ہے۔",
+    "ra": "Haan, defence personnel ke 100 wards ko BS mein 10% tuition chhoot milti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-14",
+    "q": "What are Garrisonian and kinship scholarships?",
+    "uq": "گیریسنین اور کن شپ اسکالرشپ کیا ہے؟",
+    "rq": "Garrisonian aur kinship scholarship kya hai?",
+    "answer": "Graduates of LGES, FGEIs, Fazaia Colleges or DHA Education System get an admission fee waiver, and siblings at LGU get a 25% tuition concession each.",
+    "ua": "LGES، FGEIs، فضائیہ کالجز یا DHA کے گریجویٹس کو ایڈمیشن فیس معاف ہوتی ہے، اور ایل جی یو میں بہن بھائیوں کو ہر ایک کو 25٪ ٹیوشن رعایت ملتی ہے۔",
+    "ra": "LGES, FGEIs, Fazaia Colleges ya DHA ke graduates ko admission fee maaf hoti hai, aur LGU mein behan bhaiyon ko har ek ko 25% tuition riayat milti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-15",
+    "q": "Do LGU employees and their families get fee concessions?",
+    "uq": "ایل جی یو ملازمین اور خاندان کو فیس رعایت ملتی ہے؟",
+    "rq": "LGU employees aur khandan ko fee riayat milti hai?",
+    "answer": "Yes: 100% for employees, 75% for spouses, and reduced concessions for children depending on the employee's LGPS grade.",
+    "ua": "ہاں: ملازم کو 100٪، شریک حیات کو 75٪، اور بچوں کو ملازم کے LGPS گریڈ کے مطابق کم رعایت۔",
+    "ra": "Haan: employee ko 100%, shareek hayat ko 75%, aur bachon ko employee ke LGPS grade ke mutabiq kam riayat.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-16",
+    "q": "How does the sports (SDGs) scholarship work?",
+    "uq": "اسپورٹس اسکالرشپ کیسے ملتی ہے؟",
+    "rq": "sports scholarship kaise milti hai?",
+    "answer": "A board judges your sports performance and recommends a 25% to 100% tuition concession, reviewed every semester.",
+    "ua": "بورڈ کھیل کی کارکردگی دیکھ کر 25٪ سے 100٪ ٹیوشن رعایت تجویز کرتا ہے، اور ہر سمسٹر جائزہ ہوتا ہے۔",
+    "ra": "Board khel ki karkardagi dekh kar 25% se 100% tuition riayat tajweez karta hai, aur har semester jaiza hota hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-17",
+    "q": "How do I apply for the need-based scholarship?",
+    "uq": "نیڈ بیسڈ اسکالرشپ کیسے اپلائی کروں؟",
+    "rq": "need-based scholarship kaise apply karun?",
+    "answer": "Apply on the prescribed form with your CNIC/B-Form, father's CNIC, educational documents, income proof and six months of utility bills.",
+    "ua": "مقررہ فارم پر اپلائی کریں، ساتھ CNIC یا B-Form، والد کا CNIC، تعلیمی دستاویزات، آمدن کا ثبوت اور چھ ماہ کے یوٹیلیٹی بل۔",
+    "ra": "Muqarrara form par apply karein, sath CNIC ya B-Form, walid ka CNIC, taleemi dastavezat, aamdani ka saboot aur 6 mah ke utility bills.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-18",
+    "q": "How much need-based scholarship can I get and how do I keep it?",
+    "uq": "نیڈ بیسڈ اسکالرشپ کتنی مل سکتی ہے؟",
+    "rq": "need-based scholarship kitni mil sakti hai?",
+    "answer": "The committee may grant 10% to 100% in steps of 10%, and you must keep an SGPA of 3.0 or above.",
+    "ua": "کمیٹی 10٪ کے سٹیپ میں 10٪ سے 100٪ دے سکتی ہے۔ اسے رکھنے کے لیے SGPA 3.0 یا زیادہ لازم ہے۔",
+    "ra": "Committee 10% ke step mein 10% se 100% de sakti hai. Ise rakhne ke liye SGPA 3.0 ya zyada lazmi hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FEE-19",
+    "q": "What is an Academic Support Assistant (ASA)?",
+    "uq": "اکیڈمک سپورٹ اسسٹنٹ کیا ہے؟",
+    "rq": "Academic Support Assistant kya hai?",
+    "answer": "A 5th-semester or later student with a 50%+ need-based scholarship and 3.5+ CGPA who assists faculty for up to 5 hours a week.",
+    "ua": "پانچویں سمسٹر یا اس کے بعد کا طالب علم جس کی 50٪ یا زیادہ نیڈ بیسڈ اسکالرشپ اور 3.5 یا زیادہ CGPA ہو، فیکلٹی کی مدد کے لیے ہفتے میں 5 گھنٹے تک کام کرتا ہے۔",
+    "ra": "5th semester ya us ke baad ka talib ilm jis ki 50% ya zyada need-based scholarship aur 3.5 ya zyada CGPA ho, faculty ki madad ke liye hafte mein 5 ghante tak kaam karta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-01",
+    "q": "What are the main rules in the student code of conduct?",
+    "uq": "اسٹوڈنٹ کوڈ آف کنڈکٹ کے اہم اصول کیا ہیں؟",
+    "rq": "student code of conduct ke ahem usool kya hain?",
+    "answer": "Act with integrity, respect everyone, dress modestly, wear your ID card visibly, use university property responsibly, and avoid drugs, alcohol, weapons and violence.",
+    "ua": "دیانت سے رہیں، سب کا احترام کریں، باوقار لباس پہنیں، آئی ڈی کارڈ نظر آئے، یونیورسٹی کی چیزیں ذمہ داری سے استعمال کریں، اور منشیات، شراب، ہتھیار اور تشدد سے بچیں۔",
+    "ra": "Diyanat se rahein, sab ka ehtiram karein, ba waqar libas pehne, ID card nazar aaye, university ki cheezein zimmedari se istemal karein, aur manshiyat, sharab, hathiyar aur tashaddud se bachein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-02",
+    "q": "What counts as plagiarism or academic misconduct?",
+    "uq": "پلیجرزم یا اکیڈمک بددیانتی کیا ہے؟",
+    "rq": "plagiarism ya academic misconduct kya hai?",
+    "answer": "Plagiarism, cheating, falsifying data, unauthorized access to information, reusing the same work in multiple courses, and unauthorized help or collaboration.",
+    "ua": "پلیجرزم، نقل، جعلی ڈیٹا، معلومات تک غیر مجاز رسائی، ایک ہی کام کئی کورسز میں استعمال، اور بغیر اجازت مدد یا اشتراک۔",
+    "ra": "Plagiarism, naqal, jaali data, maloomat tak ghair mujaz rasai, ek hi kaam kai courses mein istemal, aur baghair ijazat madad ya ishtirak.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-03",
+    "q": "How are disciplinary cases handled?",
+    "uq": "ڈسپلن کے کیس کیسے چلتے ہیں؟",
+    "rq": "discipline ke case kaise chalte hain?",
+    "answer": "The Disciplinary Committee reviews a written complaint, gives you a hearing, and decides; you can appeal to the Vice Chancellor within 7 working days.",
+    "ua": "ڈسپلنری کمیٹی تحریری شکایت دیکھتی ہے، سنوائی دیتی ہے، پھر فیصلہ کرتی ہے۔ 7 ورکنگ ڈے میں وائس چانسلر کے پاس اپیل ہو سکتی ہے۔",
+    "ra": "Disciplinary Committee tehreeri shikayat dekhti hai, sunwai deti hai, phir faisla karti hai. 7 working days mein Vice Chancellor ke paas appeal ho sakti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-04",
+    "q": "What is the dress code for male students?",
+    "uq": "لڑکوں کا ڈریس کوڈ کیا ہے؟",
+    "rq": "larkon ka dress code kya hai?",
+    "answer": "Modest, professional dress such as dress/casual trousers, plain jeans, shirts, plain T-shirts or shalwar kameez with coat/waistcoat; no chaddar or shawls.",
+    "ua": "باوقار لباس: ٹراؤزر، سادہ جینز، شرٹ، سادہ ٹی شرٹ، یا کوٹ یا ویسکٹ کے ساتھ شلوار قمیض۔ چادر یا شال نہیں۔",
+    "ra": "Ba waqar libas: trouser, sada jeans, shirt, sada T-shirt, ya coat ya waistcoat ke sath shalwar qameez. Chadar ya shawl nahi.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-05",
+    "q": "What is the dress code for female students?",
+    "uq": "لڑکیوں کا ڈریس کوڈ کیا ہے؟",
+    "rq": "larkiyon ka dress code kya hai?",
+    "answer": "Shalwar kameez (no sleeveless), hijab/abaya/chaddar, or full-length trousers with a knee-length kurta; dupatta or scarf is compulsory and tights are not allowed.",
+    "ua": "شلوار قمیض بغیر آستین کے نہیں، حجاب، عبایہ یا چادر، یا فل لینتھ ٹراؤزر گھٹنے تک کرتا کے ساتھ۔ دوپٹہ یا سکارف لازم ہے، اور ٹائٹس منع ہیں۔",
+    "ra": "Shalwar qameez baghair aasteen ke nahi, hijab, abaya ya chadar, ya full-length trouser ghutne tak kurta ke sath. Dupatta ya scarf lazmi hai, aur tights mana hain.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-06",
+    "q": "What happens if I break the dress code?",
+    "uq": "ڈریس کوڈ توڑنے پر کیا ہوتا ہے؟",
+    "rq": "dress code torne par kya hota hai?",
+    "answer": "A written warning first, then a Rs. 5,000 fine, then you can be barred from classes.",
+    "ua": "پہلے تحریری وارننگ، پھر 5000 روپے جرمانہ، پھر کلاسز سے روکا جا سکتا ہے۔",
+    "ra": "Pehle tehreeri warning, phir 5000 rupay jurmana, phir classes se roka ja sakta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-07",
+    "q": "Is smoking or tobacco allowed on campus?",
+    "uq": "کیمپس پر سگریٹ یا تمباکو کی اجازت ہے؟",
+    "rq": "campus par cigarette ya tambaku ki ijazat hai?",
+    "answer": "No, LGU has zero tolerance; fines are Rs. 2,000 (1st), Rs. 5,000 (2nd) and Rs. 10,000 with one-week suspension (3rd).",
+    "ua": "نہیں، زیرو ٹالرنس ہے۔ جرمانہ پہلی بار 2000، دوسری 5000، تیسری 10000 روپے اور ایک ہفتے کی معطلی۔",
+    "ra": "Nahi, zero tolerance hai. Jurmana pehli bar 2000, doosri 5000, teesri 10000 rupay aur ek hafte ki mutali.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-08",
+    "q": "What is the penalty for drugs on campus?",
+    "uq": "کیمپس پر منشیات کی سزا کیا ہے؟",
+    "rq": "campus par manshiyat ki saza kya hai?",
+    "answer": "1st offence: immediate suspension and Rs. 25,000; 2nd: Rs. 50,000 plus hostel expulsion; 3rd: expulsion and possible FIR.",
+    "ua": "پہلی بار فوری معطلی اور 25000 روپے، دوسری بار 50000 روپے اور ہاسٹل سے اخراج، تیسری بار اخراج اور ممکنہ FIR۔",
+    "ra": "Pehli bar fori mutali aur 25000 rupay, doosri bar 50000 rupay aur hostel se ikhraj, teesri bar ikhraj aur mumkina FIR.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-09",
+    "q": "What is ragging and what happens to offenders?",
+    "uq": "رگنگ کیا ہے اور سزا کیا ہے؟",
+    "rq": "ragging kya hai aur saza kya hai?",
+    "answer": "Ragging is physical, verbal or mental abuse or forcing someone against their will; offenders can be suspended or expelled and lose scholarships, and incidents go to the Office of Student Affairs.",
+    "ua": "رگنگ جسمانی، زبانی یا ذہنی اذیت یا زبردستی ہے۔ مجرم معطلی یا اخراج اور اسکالرشپ کی منسوخی کا شکار ہو سکتا ہے، اور واقعہ آفس آف اسٹوڈنٹ افیئرز کو جاتا ہے۔",
+    "ra": "Ragging jismani, zabani ya zehni azeeyat ya zabardasti hai. Mujrim mutali ya ikhraj aur scholarship ki mansookhi ka shikar ho sakta hai, aur waqia Office of Student Affairs ko jata hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-10",
+    "q": "What counts as harassment at LGU?",
+    "uq": "ایل جی یو پر ہراسانی کیا شمار ہوتی ہے؟",
+    "rq": "LGU par harasani kya shumar hoti hai?",
+    "answer": "Unwanted conduct that violates someone's dignity or creates a hostile or offensive environment, including bullying, stalking and sexual harassment; even one incident can count.",
+    "ua": "ایسا ناپسندیدہ رویہ جو کسی کی عزت مجروح کرے یا ماحول دشمن بنائے، بشمول بلنگ، اسٹالکنگ اور جنسی ہراسانی۔ ایک واقعہ بھی کافی ہو سکتا ہے۔",
+    "ra": "Aisa napasandeeda ravaiya jo kisi ki izzat majrooh kare ya mahaul dushman banaye, bashamool bullying, stalking aur jinsi harasani. Ek waqia bhi kafi ho sakta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "DSC-11",
+    "q": "How do I report harassment?",
+    "uq": "ہراسانی کی رپورٹ کیسے کروں؟",
+    "rq": "harasani ki report kaise karun?",
+    "answer": "Tell your HoD, Dean or the Director Student Affairs; LGU promises quick investigation, confidentiality and protection from retaliation.",
+    "ua": "اپنے HOD، ڈین یا ڈائریکٹر اسٹوڈنٹ افیئرز کو بتائیں۔ ایل جی یو فوری تفتیش، رازداری اور بدلہ سے حفاظت کا وعدہ کرتا ہے۔",
+    "ra": "Apne HOD, Dean ya Director Student Affairs ko batayein. LGU fori tafteesh, razdari aur badla se hifazat ka wada karta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-01",
+    "q": "What does the LGU library offer?",
+    "uq": "لائبریری میں کیا ملتا ہے؟",
+    "rq": "library mein kya milta hai?",
+    "answer": "Books, journals, e-resources, digital databases, study spaces, an online catalog and help with research and referencing.",
+    "ua": "کتابیں، جرنلز، ای ریسورسز، ڈیجیٹل ڈیٹابیس، پڑھنے کی جگہ، آن لائن کیٹلاگ، اور ریسرچ و ریفرنسنگ میں مدد۔",
+    "ra": "Kitabein, journals, e-resources, digital database, parhne ki jagah, online catalog, aur research o referencing mein madad.",
+    "place_id": "library",
+    "aliases": {},
+    "pa": [
+      "لائبریری وچ کتاباں، رسالے، آن لائن مواد، ڈیٹابیس، پڑھائی دی جگہ تے تحقیق لئی مدد ملدی اے۔",
+      "ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਕਿਤਾਬਾਂ, ਰਸਾਲੇ, ਆਨਲਾਈਨ ਸਮੱਗਰੀ, ਡੇਟਾਬੇਸ, ਪੜ੍ਹਨ ਦੀ ਥਾਂ ਤੇ ਖੋਜ ਲਈ ਮਦਦ ਮਿਲਦੀ ਹੈ।"
+    ]
+  },
+  {
+    "id": "FAC-02",
+    "q": "What are the library rules and timings?",
+    "uq": "لائبریری کے قواعد اور اوقات کیا ہیں؟",
+    "rq": "library ke qawaid aur auqat kya hain?",
+    "answer": "Open per university timings Monday to Sunday; carry your student card, keep silence and phones on silent, and no eating, drinking, sleeping or smoking.",
+    "ua": "یونیورسٹی اوقات کے مطابق پیر تا اتوار کھلی ہے۔ اسٹوڈنٹ کارڈ ساتھ ہو، خاموشی ہو، فون سائلنٹ ہو، اور کھانا، پینا، سونا یا سگریٹ منع ہے۔",
+    "ra": "University auqat ke mutabiq peer ta itwar khuli hai. Student card sath ho, khamoshi ho, phone silent ho, aur khana, peena, sona ya cigarette mana hai.",
+    "place_id": "library",
+    "aliases": {
+      "en": [
+        "library hours",
+        "library timings",
+        "when does the library open",
+        "what are the library hours",
+        "is the library open on sunday"
+      ],
+      "ur": [
+        "لائبریری کب کھلتی ہے"
+      ],
+      "roman": [
+        "library kab khulti hai"
+      ],
+      "pa-PK": [
+        "library kado khuldi ae",
+        "لائبریری کدوں کھلدی اے"
+      ],
+      "pa-IN": [
+        "ਲਾਇਬ੍ਰੇਰੀ ਕਦੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ"
+      ]
+    },
+    "pa": [
+      "لائبریری پیر توں اتوار یونیورسٹی دے ویلے مطابق کھلدی اے۔ کارڈ نال لیاؤ، چپ رکھو تے فون سائلنٹ اُتے رکھو۔ کھانا، پینا، سونا تے سگریٹ پینا منع اے۔",
+      "ਲਾਇਬ੍ਰੇਰੀ ਸੋਮਵਾਰ ਤੋਂ ਐਤਵਾਰ ਯੂਨੀਵਰਸਿਟੀ ਦੇ ਸਮੇਂ ਮੁਤਾਬਕ ਖੁੱਲ੍ਹਦੀ ਹੈ। ਕਾਰਡ ਨਾਲ ਲਿਆਓ, ਚੁੱਪ ਰੱਖੋ ਤੇ ਫ਼ੋਨ ਸਾਈਲੈਂਟ ਰੱਖੋ। ਖਾਣਾ, ਪੀਣਾ, ਸੌਣਾ ਤੇ ਸਿਗਰਟ ਪੀਣੀ ਮਨ੍ਹਾ ਹੈ।"
+    ]
+  },
+  {
+    "id": "FAC-03",
+    "q": "What if I lose or damage a library book?",
+    "uq": "لائبریری کی کتاب گم یا خراب ہو تو؟",
+    "rq": "library ki kitab gum ya kharab ho to?",
+    "answer": "You must replace the book or pay for it.",
+    "ua": "کتاب بدل کر دیں یا اس کی قیمت ادا کریں۔",
+    "ra": "Kitab badal kar dein ya us ki qeemat ada karein.",
+    "place_id": "library",
+    "aliases": {},
+    "pa": [
+      "کتاب دی تھاں نویں کتاب دیو یا اوہدی قیمت ادا کرو۔",
+      "ਕਿਤਾਬ ਦੀ ਥਾਂ ਨਵੀਂ ਕਿਤਾਬ ਦਿਓ ਜਾਂ ਉਸ ਦੀ ਕੀਮਤ ਭਰੋ।"
+    ]
+  },
+  {
+    "id": "FAC-04",
+    "q": "Does LGU have hostels?",
+    "uq": "کیا ایل جی یو میں ہاسٹل ہیں؟",
+    "rq": "kya LGU mein hostel hain?",
+    "answer": "Yes, separate male and female hostels with furnished rooms, study areas, internet and recreational spaces.",
+    "ua": "ہاں، الگ مردانہ اور زنانہ ہاسٹل ہیں، فرنشڈ کمرے، پڑھائی کی جگہ، انٹرنیٹ اور تفریحی جگہوں کے ساتھ۔",
+    "ra": "Haan, alag mardana aur zanana hostel hain, furnished kamre, parhai ki jagah, internet aur tafreehi jaghon ke sath.",
+    "place_id": "",
+    "aliases": {
+      "en": [
+        "hostel",
+        "hostels",
+        "is there a hostel"
+      ]
+    },
+    "pa": [
+      "ہاں، منڈیاں تے کڑیاں لئی وکھ وکھ ہاسٹل نیں۔ کمریاں وچ فرنیچر، پڑھائی دی جگہ، انٹرنیٹ تے تفریح دیاں سہولتاں نیں۔",
+      "ਹਾਂ, ਮੁੰਡਿਆਂ ਤੇ ਕੁੜੀਆਂ ਲਈ ਵੱਖਰੇ ਹੋਸਟਲ ਹਨ। ਕਮਰਿਆਂ ਵਿੱਚ ਫ਼ਰਨੀਚਰ, ਪੜ੍ਹਾਈ ਦੀ ਥਾਂ, ਇੰਟਰਨੈੱਟ ਤੇ ਮਨੋਰੰਜਨ ਦੀਆਂ ਸਹੂਲਤਾਂ ਹਨ।"
+    ]
+  },
+  {
+    "id": "FAC-05",
+    "q": "How are hostel discipline cases handled?",
+    "uq": "ہاسٹل ڈسپلن کے کیس کیسے چلتے ہیں؟",
+    "rq": "hostel discipline ke case kaise chalte hain?",
+    "answer": "The Hostel Committee holds a hearing and recommends a punishment, and you can appeal to the Vice Chancellor within fifteen days.",
+    "ua": "ہاسٹل کمیٹی سنوائی کر کے سزا تجویز کرتی ہے۔ پندرہ دن میں وائس چانسلر کے پاس اپیل ہو سکتی ہے۔",
+    "ra": "Hostel Committee sunwai kar ke saza tajweez karti hai. 15 din mein Vice Chancellor ke paas appeal ho sakti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-06",
+    "q": "Is there a Girls' Common Room?",
+    "uq": "کیا گرلز کامن روم ہے؟",
+    "rq": "kya girls common room hai?",
+    "answer": "Yes, with seating and study corners open per university timings; bring your student card.",
+    "ua": "ہاں، بیٹھنے اور پڑھنے کے کونے یونیورسٹی اوقات میں کھلے ہیں۔ اسٹوڈنٹ کارڈ ساتھ لائیں۔",
+    "ra": "Haan, baithne aur parhne ke kone university auqat mein khule hain. Student card sath layein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-07",
+    "q": "What are the Girls' Common Room rules?",
+    "uq": "گرلز کامن روم کے قواعد کیا ہیں؟",
+    "rq": "girls common room ke qawaid kya hain?",
+    "answer": "Keep volume low, eat only in designated areas, don't sleep on the carpet or touch the ACs; violations can mean a fine up to Rs. 1,000.",
+    "ua": "آواز کم رکھیں، صرف مقررہ جگہ کھائیں، قالین پر نہ سوئیں اور اے سی نہ چھیڑیں۔ خلاف ورزی پر 1000 روپے تک جرمانہ ہو سکتا ہے۔",
+    "ra": "Awaz kam rakhein, sirf muqarrara jagah khayein, qaleen par na soein aur AC na chherrein. Khilaf warzi par 1000 rupay tak jurmana ho sakta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-08",
+    "q": "Who is covered by the disability support policy?",
+    "uq": "ڈس ایبلٹی سپورٹ کس پر لاگو ہے؟",
+    "rq": "disability support kis par lagu hai?",
+    "answer": "Students with visual, hearing, mobility, learning, psychological or chronic conditions who provide a Disability Certificate or NADRA CNIC/B-Form with the disability logo.",
+    "ua": "بصری، سماعت، نقل و حرکت، سیکھنے، نفسیاتی یا دائمی حالت والے طلبہ جو ڈس ایبلٹی سرٹیفکیٹ یا ناڈرا CNIC یا B-Form پر ڈس ایبلٹی لوگو دیں۔",
+    "ra": "Basri, samaat, naql o harkat, seekhne, nafsiyati ya daimi halat wale talaba jo Disability Certificate ya NADRA CNIC ya B-Form par disability logo dein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-09",
+    "q": "What support can students with disabilities get?",
+    "uq": "معذور طلبہ کو کیا سہولت ملتی ہے؟",
+    "rq": "mazoor talaba ko kya sahulat milti hai?",
+    "answer": "Extended time, scribes or interpreters, assistive technology, accessible classrooms, priority hostel accommodation and counseling, based on individual assessment.",
+    "ua": "اضافی وقت، رائٹر یا انٹرپریٹر، اسسٹو ٹیکنالوجی، قابل رسائی کلاس روم، ہاسٹل میں ترجیح اور کاؤنسلنگ، انفرادی جائزے کے مطابق۔",
+    "ra": "Izafi waqt, writer ya interpreter, assistive technology, qabil-e-rasai classroom, hostel mein tarjeeh aur counseling, infiradi jaize ke mutabiq.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "FAC-10",
+    "q": "Who do I contact for disability support or complaints?",
+    "uq": "ڈس ایبلٹی سپورٹ کے لیے کس سے رابطہ کروں؟",
+    "rq": "disability support ke liye kis se rabta karun?",
+    "answer": "The Disability Coordinators (one male, one female) under the Directorate of Student Affairs; complaints go to the Accessibility Committee, which responds within 15 working days.",
+    "ua": "ڈائریکٹوریٹ آف اسٹوڈنٹ افیئرز کے تحت ڈس ایبلٹی کوآرڈینیٹر، ایک مرد اور ایک خاتون۔ شکایت ایکسیسبیلٹی کمیٹی کو جاتی ہے، جو 15 ورکنگ ڈے میں جواب دیتی ہے۔",
+    "ra": "Directorate of Student Affairs ke taht Disability Coordinators, ek mard aur ek khatoon. Shikayat Accessibility Committee ko jati hai, jo 15 working days mein jawab deti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-01",
+    "q": "What does the Directorate of Student Affairs (DSA) do?",
+    "uq": "ڈائریکٹوریٹ آف اسٹوڈنٹ افیئرز کیا کرتا ہے؟",
+    "rq": "Directorate of Student Affairs kya karta hai?",
+    "answer": "It is the hub for student welfare and engagement, running activities, societies, alumni affairs and the placement center.",
+    "ua": "یہ طلبہ کی فلاح اور سرگرمیوں کا مرکز ہے: پروگرام، سوسائٹیز، سابق طلبہ اور پلیسمنٹ سینٹر۔",
+    "ra": "Yeh talaba ki falah aur sargarmiyon ka markaz hai: program, societies, sabiq talaba aur placement center.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-02",
+    "q": "Who runs a student society?",
+    "uq": "اسٹوڈنٹ سوسائٹی کون چلاتا ہے؟",
+    "rq": "student society kon chalata hai?",
+    "answer": "Students start it under a faculty member who is its head; the HOD is the patron and appoints the president and vice president.",
+    "ua": "طلبہ ایک فیکلٹی ممبر کے تحت شروع کرتے ہیں جو اس کا سربراہ ہوتا ہے۔ HOD پیٹرن ہوتا ہے اور صدر و نائب صدر مقرر کرتا ہے۔",
+    "ra": "Talaba ek faculty member ke taht shuru karte hain jo us ka sarbarah hota hai. HOD patron hota hai aur sadar o naib sadar muqarrar karta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-03",
+    "q": "How do I start a new society?",
+    "uq": "نئی سوسائٹی کیسے شروع کروں؟",
+    "rq": "nai society kaise shuru karun?",
+    "answer": "Submit an application form approved by your HOD to the office of student societies; the Director Student Affairs evaluates it and the Vice Chancellor approves.",
+    "ua": "HOD سے منظور شدہ درخواست فارم آفس آف اسٹوڈنٹ سوسائٹیز کو دیں۔ ڈائریکٹر اسٹوڈنٹ افیئرز جائزہ لیتا ہے اور وائس چانسلر منظوری دیتا ہے۔",
+    "ra": "HOD se manzoor shuda darkhwast form Office of Student Societies ko dein. Director Student Affairs jaiza leta hai aur Vice Chancellor manzoori deta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-04",
+    "q": "How do I organize a society event?",
+    "uq": "سوسائٹی ایونٹ کیسے کراؤں؟",
+    "rq": "society event kaise karaun?",
+    "answer": "Submit a proposal signed by the society head and patron to the office of student societies, get approval, then book the venue through administration.",
+    "ua": "سوسائٹی ہیڈ اور پیٹرن کے دستخط شدہ پروپوزل آفس آف اسٹوڈنٹ سوسائٹیز کو دیں، منظوری لیں، پھر ایڈمنسٹریشن سے جگہ بک کروائیں۔",
+    "ra": "Society head aur patron ke dastkhat shuda proposal Office of Student Societies ko dein, manzoori lein, phir administration se jagah book karwain.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-05",
+    "q": "How does LGU help with jobs and internships?",
+    "uq": "نوکری اور انٹرنشپ میں ایل جی یو کیسے مدد کرتا ہے؟",
+    "rq": "naukri aur internship mein LGU kaise madad karta hai?",
+    "answer": "The Job Placement Office under the DSA, plus each faculty's Industry Liaison Office, connects students and alumni with internships and jobs.",
+    "ua": "DSA کے تحت جاب پلیسمنٹ آفس، اور ہر فیکلٹی کا انڈسٹری لائزون آفس، طلبہ اور سابق طلبہ کو انٹرنشپ اور نوکری سے جوڑتا ہے۔",
+    "ra": "DSA ke taht Job Placement Office, aur har faculty ka Industry Liaison Office, talaba aur sabiq talaba ko internship aur naukri se jorta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-06",
+    "q": "Is an internship compulsory?",
+    "uq": "کیا انٹرنشپ لازمی ہے؟",
+    "rq": "kya internship lazmi hai?",
+    "answer": "Yes, it is mandatory for all undergraduate programs: 3 credit hours, 6 to 8 weeks, not before completing four semesters.",
+    "ua": "ہاں، تمام انڈرگریجویٹ پروگرامز میں لازمی ہے: 3 کریڈٹ آور، 6 سے 8 ہفتے، اور چار سمسٹر مکمل کرنے سے پہلے نہیں۔",
+    "ra": "Haan, tamam undergraduate programs mein lazmi hai: 3 credit hours, 6 se 8 hafte, aur 4 semester mukammal karne se pehle nahi.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-07",
+    "q": "Is career counseling available?",
+    "uq": "کیا کیریئر کاؤنسلنگ ملتی ہے؟",
+    "rq": "kya career counseling milti hai?",
+    "answer": "Yes, through the Job Placement Office with career counseling, networking and career fairs; for personal counseling ask the Directorate of Student Affairs.",
+    "ua": "ہاں، جاب پلیسمنٹ آفس کیریئر کاؤنسلنگ، نیٹ ورکنگ اور کیریئر فیئر کرتا ہے۔ ذاتی کاؤنسلنگ کے لیے ڈائریکٹوریٹ آف اسٹوڈنٹ افیئرز سے کہیں۔",
+    "ra": "Haan, Job Placement Office career counseling, networking aur career fair karta hai. Zaati counseling ke liye Directorate of Student Affairs se kahein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "SRV-08",
+    "q": "How do I file a complaint or grievance?",
+    "uq": "شکایت یا گریوانس کیسے درج کراؤں؟",
+    "rq": "shikayat ya grievance kaise darj karaun?",
+    "answer": "Submit it to the Grievance Committee (Registrar, Controller, your Department Head and Dean) for issues like unfair grading, harassment, fee disputes or records errors.",
+    "ua": "گریوانس کمیٹی کو دیں، جس میں رجسٹرار، کنٹرولر، آپ کے ڈیپارٹمنٹ ہیڈ اور ڈین ہوتے ہیں، جیسے غیر منصفانہ گریڈنگ، ہراسانی، فیس تنازع یا ریکارڈ کی غلطی۔",
+    "ra": "Grievance Committee ko dein, jis mein Registrar, Controller, aap ke Department Head aur Dean hote hain, jaise ghair munsifana grading, harasani, fee tanaza ya record ki ghalti.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-01",
+    "q": "What is a credit hour and what does 4(3+1) mean?",
+    "uq": "کریڈٹ آور کیا ہے اور 4(3+1) کا کیا مطلب ہے؟",
+    "rq": "credit hour kya hai aur 4(3+1) ka kya matlab hai?",
+    "answer": "One theory credit is 1 hour per week and one lab credit is 3 hours per week; 4(3+1) means 4 credits: 3 theory and 1 lab.",
+    "ua": "ایک تھیوری کریڈٹ ہفتے میں 1 گھنٹہ اور ایک لیب کریڈٹ ہفتے میں 3 گھنٹے ہے۔ 4(3+1) کا مطلب 4 کریڈٹ: 3 تھیوری اور 1 لیب۔",
+    "ra": "Ek theory credit hafte mein 1 ghanta aur ek lab credit hafte mein 3 ghante hain. 4(3+1) ka matlab 4 credit: 3 theory aur 1 lab.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-02",
+    "q": "How do I register for courses each semester?",
+    "uq": "ہر سمسٹر کورسز کیسے رجسٹر کروں؟",
+    "rq": "har semester courses kaise register karun?",
+    "answer": "Log into the student portal, open course registration, select sections and confirm; the system checks eligibility and clashes.",
+    "ua": "اسٹوڈنٹ پورٹل پر لاگ ان کریں، کورس رجسٹریشن کھولیں، سیکشن منتخب کریں اور کنفرم کریں۔ سسٹم اہلیت اور کلاس کی ٹکراؤ چیک کرتا ہے۔",
+    "ra": "Student portal par log in karein, course registration kholein, section muntakhab karein aur confirm karein. System ahliyat aur class ki takrao check karta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-03",
+    "q": "How many credit hours can I take per semester?",
+    "uq": "ایک سمسٹر میں کتنے کریڈٹ آور لے سکتا ہوں؟",
+    "rq": "ek semester mein kitne credit hour le sakta hon?",
+    "answer": "Normally 12 to 18; students on probation or re-admission can take 12, and those with CGPA 3.50+ or aiming to graduate on time can take one extra subject.",
+    "ua": "عام طور پر 12 سے 18۔ پروبیشن یا دوبارہ داخلے پر 12، اور CGPA 3.50 یا زیادہ ہو یا وقت پر گریجویٹ ہونا ہو تو ایک اضافی سبجیکٹ۔",
+    "ra": "Aam tor par 12 se 18. Probation ya dobara dakhle par 12, aur CGPA 3.50 ya zyada ho ya waqt par graduate hona ho to ek izafi subject.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-04",
+    "q": "Can I take summer semester courses?",
+    "uq": "کیا سمر سمسٹر کے کورس لے سکتا ہوں؟",
+    "rq": "kya summer semester ke course le sakta hon?",
+    "answer": "Yes, it is optional: 1 to 2 courses (up to 8 credit hours) to clear a failure, short attendance or improve a grade, with a maximum grade of B.",
+    "ua": "ہاں، یہ اختیاری ہے: 1 سے 2 کورس، 8 کریڈٹ آور تک، فیل، کم حاضری یا گریڈ بہتر کرنے کے لیے، زیادہ سے زیادہ گریڈ B۔",
+    "ra": "Haan, yeh ikhtiyari hai: 1 se 2 course, 8 credit hour tak, fail, kam hazri ya grade behtar karne ke liye, zyada se zyada grade B.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-05",
+    "q": "What is a prerequisite course?",
+    "uq": "پری ریکوزٹ کورس کیا ہے؟",
+    "rq": "prerequisite course kya hai?",
+    "answer": "A course you must complete before enrolling in a more advanced course.",
+    "ua": "وہ کورس جو اگلے اعلیٰ کورس میں داخلے سے پہلے مکمل کرنا لازم ہے۔",
+    "ra": "Woh course jo agle aala course mein dakhle se pehle mukammal karna lazmi hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-06",
+    "q": "What is a corequisite course?",
+    "uq": "کو ریکوزٹ کورس کیا ہے؟",
+    "rq": "corequisite course kya hai?",
+    "answer": "A course that must be taken alongside another course because they complement each other.",
+    "ua": "وہ کورس جو دوسرے کورس کے ساتھ ساتھ لینا ہوتا ہے کیونکہ دونوں ایک دوسرے کے ساتھ چلتے ہیں۔",
+    "ra": "Woh course jo doosre course ke sath sath lena hota hai kyunke dono ek doosre ke sath chalte hain.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-07",
+    "q": "Can I add, drop or change a course?",
+    "uq": "کیا کورس ایڈ، ڈراپ یا تبدیل کر سکتا ہوں؟",
+    "rq": "kya course add drop ya tabdeel kar sakta hon?",
+    "answer": "Yes, with your HOD's permission within the credit-hour limit and the add/drop dates in the Academic Calendar.",
+    "ua": "ہاں، HOD کی اجازت سے، کریڈٹ کی حد میں، اور اکیڈمک کیلنڈر کی ایڈ ڈراپ تاریخوں میں۔",
+    "ra": "Haan, HOD ki ijazat se, credit ki had mein, aur Academic Calendar ki add drop tareekhon mein.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-08",
+    "q": "When can LGU cancel a course?",
+    "uq": "ایل جی یو کورس کب کینسل کر سکتا ہے؟",
+    "rq": "LGU course kab cancel kar sakta hai?",
+    "answer": "If fewer than 10 students enroll or no faculty is available; no cancellation fee is charged.",
+    "ua": "اگر 10 سے کم طلبہ ہوں یا فیکلٹی دستیاب نہ ہو۔ کینسل فیس نہیں لگتی۔",
+    "ra": "Agar 10 se kam talaba hon ya faculty dastyab na ho. Cancel fee nahi lagti.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-09",
+    "q": "How do I change my program?",
+    "uq": "پروگرام کیسے بدلواؤں؟",
+    "rq": "program kaise badalwaun?",
+    "answer": "Apply on the prescribed proforma within one week of classes starting, meet the new program's merit, and pay the admission fee again; the Vice Chancellor approves.",
+    "ua": "کلاسز شروع ہونے کے ایک ہفتے میں مقررہ پروفارما پر درخواست دیں، نئے پروگرام کا میرٹ پورا کریں، اور ایڈمیشن فیس دوبارہ ادا کریں۔ وائس چانسلر منظوری دیتا ہے۔",
+    "ra": "Classes shuru hone ke ek hafte mein muqarrara proforma par darkhwast dein, naye program ka merit poora karein, aur admission fee dobara ada karein. Vice Chancellor manzoori deta hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-10",
+    "q": "Can I migrate to LGU from another university?",
+    "uq": "کیا دوسری یونیورسٹی سے ایل جی یو منتقل ہو سکتا ہوں؟",
+    "rq": "kya doosri university se LGU muntakil ho sakta hon?",
+    "answer": "Yes, after completing your first year with at least 3.00 CGPA; apply one month before classes with a Rs. 5,000 processing fee.",
+    "ua": "ہاں، پہلے سال کے بعد کم از کم 3.00 CGPA کے ساتھ۔ کلاسز سے ایک مہینہ پہلے درخواست دیں، پروسیسنگ فیس 5000 روپے۔",
+    "ra": "Haan, pehle saal ke baad kam az kam 3.00 CGPA ke sath. Classes se ek mahina pehle darkhwast dein, processing fee 5000 rupay.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-11",
+    "q": "What is the migration fee?",
+    "uq": "مائیگریشن فیس کتنی ہے؟",
+    "rq": "migration fee kitni hai?",
+    "answer": "Rs. 100,000 from local universities and Rs. 150,000 from foreign universities, plus the Rs. 5,000 processing fee.",
+    "ua": "مقامی یونیورسٹی سے 100000 روپے اور غیر ملکی سے 150000 روپے، علاوہ 5000 روپے پروسیسنگ فیس۔",
+    "ra": "Muqami university se 100000 rupay aur ghair mulki se 150000 rupay, alawa 5000 rupay processing fee.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-12",
+    "q": "Are my old courses exempted if I migrate?",
+    "uq": "مائیگریشن پر پرانے کورسز معاف ہوتے ہیں؟",
+    "rq": "migration par purane courses maaf hote hain?",
+    "answer": "Courses are exempted if content matches at least 70% and your grade was B or above; you must complete at least 60 credit hours at LGU.",
+    "ua": "کورس معاف ہوتا ہے اگر مواد کم از کم 70٪ ملے اور گریڈ B یا اس سے بہتر ہو۔ ایل جی یو میں کم از کم 60 کریڈٹ آور مکمل کرنا لازم ہے۔",
+    "ra": "Course maaf hota hai agar mawad kam az kam 70% mile aur grade B ya us se behtar ho. LGU mein kam az kam 60 credit hour mukammal karna lazmi hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-13",
+    "q": "What is the structure of the new undergraduate degree?",
+    "uq": "نئی انڈرگریجویٹ ڈگری کی ساخت کیا ہے؟",
+    "rq": "nai undergraduate degree ki sakht kya hai?",
+    "answer": "30 credit hours of general education, at least 78 in your major, at least 12 interdisciplinary, plus a 3-credit internship and a 3-credit capstone.",
+    "ua": "30 کریڈٹ جنرل ایجوکیشن، کم از کم 78 میجر میں، کم از کم 12 انٹرڈسپلنری، علاوہ 3 کریڈٹ انٹرنشپ اور 3 کریڈٹ کیپسٹون۔",
+    "ra": "30 credit general education, kam az kam 78 major mein, kam az kam 12 interdisciplinary, alawa 3 credit internship aur 3 credit capstone.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-14",
+    "q": "How many credit hours do major, minor and double-major options need?",
+    "uq": "میجر، مائنر اور ڈبل میجر کے کتنے کریڈٹ چاہیے؟",
+    "rq": "major minor aur double major ke kitne credit chahiye?",
+    "answer": "Single major 120, major with one minor 132, with two minors 144, and double major 198 credit hours.",
+    "ua": "سنگل میجر 120، ایک مائنر کے ساتھ 132، دو مائنر کے ساتھ 144، اور ڈبل میجر 198 کریڈٹ آور۔",
+    "ra": "Single major 120, ek minor ke sath 132, do minor ke sath 144, aur double major 198 credit hour.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  },
+  {
+    "id": "ADM-15",
+    "q": "What is the capstone project?",
+    "uq": "کیپسٹون پروجیکٹ کیا ہے؟",
+    "rq": "capstone project kya hai?",
+    "answer": "A mandatory 3-credit project (except Associate Degrees) applying what you learned to a real-world problem, supervised and graded by faculty.",
+    "ua": "لازمی 3 کریڈٹ پروجیکٹ، ایسوسی ایٹ ڈگری کے سوا، جس میں سیکھا ہوا حقیقی مسئلے پر لگایا جاتا ہے، فیکلٹی نگرانی اور گریڈ دیتی ہے۔",
+    "ra": "Lazmi 3 credit project, Associate Degree ke siwa, jis mein seekha hua haqeeqi masle par lagaya jata hai, faculty nigrani aur grade deti hai.",
+    "place_id": "",
+    "aliases": {},
+    "pa": [
+      "ایہہ 3 کریڈٹ دا لازمی پراجیکٹ اے، ایسوسی ایٹ ڈگری توں سوا۔ استاد دی نگرانی وچ اصلی مسئلہ حل کردے او تے استاد نمبر دیندے نیں۔",
+      "ਇਹ 3 ਕ੍ਰੈਡਿਟ ਦਾ ਲਾਜ਼ਮੀ ਪ੍ਰੋਜੈਕਟ ਹੈ, ਐਸੋਸੀਏਟ ਡਿਗਰੀ ਤੋਂ ਇਲਾਵਾ। ਅਧਿਆਪਕ ਦੀ ਨਿਗਰਾਨੀ ਹੇਠ ਅਸਲੀ ਸਮੱਸਿਆ ਹੱਲ ਕਰਦੇ ਹੋ ਤੇ ਅਧਿਆਪਕ ਅੰਕ ਦਿੰਦੇ ਹਨ।"
+    ]
+  },
+  {
+    "id": "ADM-16",
+    "q": "What is an Associate Degree?",
+    "uq": "ایسوسی ایٹ ڈگری کیا ہے؟",
+    "rq": "Associate Degree kya hai?",
+    "answer": "A two-year program of 60 to 72 credit hours with 30 general education credits and a 3-credit internship; you need a CGPA of at least 2.00.",
+    "ua": "دو سالہ پروگرام، 60 سے 72 کریڈٹ آور، 30 جنرل ایجوکیشن اور 3 کریڈٹ انٹرنشپ۔ CGPA کم از کم 2.00 چاہیے۔",
+    "ra": "Do saala program, 60 se 72 credit hour, 30 general education aur 3 credit internship. CGPA kam az kam 2.00 chahiye.",
+    "place_id": "",
+    "aliases": {},
+    "pa": []
+  }
+]

@@ -160,8 +160,8 @@ function updateStats(students, student = null) {
 
 async function api(path, options = {}) {
   const response = await fetch(`${API}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
+    headers: { "Content-Type": "application/json", "X-AICC-Dashboard": "1", ...(options.headers || {}) },
   });
 
   if (response.status === 204) {

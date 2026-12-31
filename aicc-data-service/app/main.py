@@ -12,7 +12,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, HTTPException
+from pydantic import BaseModel, Field
+from app.access import academic_access, client, limit
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -56,19 +58,45 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="AICC Dummy Data Service", version="0.6.0", lifespan=lifespan)
+app = FastAPI(title="AICC Dummy Data Service", version="0.7.0", lifespan=lifespan)
 
 app.include_router(admin.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
-app.include_router(students.router, prefix="/api")
-app.include_router(stats.router, prefix="/api")
-app.include_router(courses.router, prefix="/api")
-app.include_router(notifications.router, prefix="/api")
-app.include_router(documents.router, prefix="/api")
+app.include_router(students.router, dependencies=[Depends(academic_access)], prefix="/api")
+app.include_router(stats.router, dependencies=[Depends(academic_access)], prefix="/api")
+app.include_router(courses.router, dependencies=[Depends(academic_access)], prefix="/api")
+app.include_router(notifications.router, dependencies=[Depends(academic_access)], prefix="/api")
+app.include_router(documents.router, dependencies=[Depends(academic_access)], prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(places.router, prefix="/api")
 app.include_router(navigation.router)
-app.include_router(docs_pages.router)
+app.include_router(docs_pages.router, dependencies=[Depends(academic_access)])
+
+
+@app.middleware("http")
+async def protect_responses(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    if request.url.path.startswith(("/api/", "/students/", "/admin")):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+class RegistrationCheck(BaseModel):
+    registration: str = Field(pattern=r"^[A-Z]{2}[0-9]{2}-[A-Z]+-[0-9]{3}$", max_length=32)
+
+
+@app.post("/api/registration-check")
+def registration_check(body: RegistrationCheck, request: Request):
+    """Demo signup only needs to know eligibility, never the record itself."""
+    from app.firebase import get_db
+    from app.firestore_helpers import student_exists
+    limit("registration", client(request), 8)
+    if not student_exists(get_db(), body.registration):
+        raise HTTPException(404, "Registration not found.")
+    return {"eligible": True}
 
 
 @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)

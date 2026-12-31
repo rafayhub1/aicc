@@ -1,4 +1,4 @@
-"""Speech-to-text via Groq. Text answers run locally on the AICC server."""
+"""Server-side Groq transport for opt-in handbook generation and speech."""
 
 import json
 import re
@@ -46,7 +46,7 @@ def build_messages(message: str, history: list[dict], handbook_context: str) -> 
 
 def extract_chat_text(payload: dict) -> str:
     choices = payload.get("choices") or []
-    if not choices or not isinstance(choices[0], dict):
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
         return ""
     message = choices[0].get("message") or {}
     content = message.get("content") if isinstance(message, dict) else ""
@@ -67,7 +67,7 @@ def _public_error(status: int, payload: dict, api_key: str) -> str:
         return "The Groq API key was rejected."
     if status == 429:
         return "The free Groq quota for this model is used up for now. Try again later."
-    return message[:300]
+    return "The speech or language service is temporarily unavailable."
 
 
 def _post_json(url: str, payload: dict, api_key: str, timeout: int = 30) -> dict:
@@ -93,8 +93,8 @@ def _read(request: Request, api_key: str, timeout: int) -> dict:
             parsed = json.loads(raw)
         except json.JSONDecodeError:
             parsed = {"error": {"message": raw[:300]}}
-        raise GroqError(error.code, _public_error(error.code, parsed, api_key)) from error
-    except URLError as error:
+        raise GroqError(error.code, _public_error(error.code, parsed if isinstance(parsed, dict) else {}, api_key)) from error
+    except (URLError, TimeoutError, json.JSONDecodeError) as error:
         raise GroqError(503, "Could not reach Groq.") from error
     if not isinstance(data, dict):
         raise GroqError(502, "Groq returned an unexpected response.")
@@ -121,7 +121,8 @@ def answer_question(message: str, history: list[dict]) -> str:
 def transcribe_audio(filename: str, audio: bytes, content_type: str) -> str:
     api_key = _api_key()
     model = (settings.groq_speech_model or "whisper-large-v3").strip()
-    safe_name = filename.replace('"', "") or "speech.m4a"
+    safe_name = "speech.m4a"
+    content_type = "audio/mp4"
     boundary = uuid.uuid4().hex
     body = b"".join(
         [
@@ -130,7 +131,7 @@ def transcribe_audio(filename: str, audio: bytes, content_type: str) -> str:
                 "--"
                 + boundary
                 + "\r\nContent-Disposition: form-data; name=\"prompt\"\r\n\r\n"
-                + "Transcribe the student's words about campus rules. If they speak Urdu, write Urdu script. Do not translate and do not answer.\r\n"
+                + "Transcribe the student's words about campus rules. Keep the language spoken, including Urdu and Punjabi. Do not translate or answer.\r\n"
             ).encode(),
             (
                 f"--{boundary}\r\n"

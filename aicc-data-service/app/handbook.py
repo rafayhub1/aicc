@@ -416,6 +416,59 @@ def load_entries() -> tuple[dict, ...]:
     return _load_entries(str(HANDBOOK_PATH), stamp)
 
 
+# Also exported with the phone's handbook. Only unambiguous phrases go here.
+QUESTION_ALIASES = {
+    "ACP-01": {
+        "en": ["attendance", "attendance policy", "what is the attendance policy",
+               "minimum attendance", "attendance required", "attendance for finals"],
+        "ur": ["حاضری کتنی چاہیے", "کتنی حاضری ضروری ہے"],
+        "roman": ["hazri kitni chahiye", "meri hazri kitni chahiye"],
+        "pa-PK": ["kinni hazri chahidi ae", "کنی حاضری چاہیدی اے", "حاضری کنی چاہیدی اے"],
+        "pa-IN": ["ਕਿੰਨੀ ਹਾਜ਼ਰੀ ਚਾਹੀਦੀ ਹੈ"],
+    },
+    "ACP-02": {"en": ["medical leave", "sick leave"]},
+    "ACP-03": {"en": ["medical certificate for absence", "missed classes due to illness"]},
+    "ACP-06": {"en": ["75% attendance exception", "dean relaxation attendance",
+                      "attendance relaxation", "attendance exception"]},
+    "ACP-12": {"en": ["how can i withdraw a course", "course withdrawal",
+                      "withdraw a course", "how do i withdraw a course"]},
+    "EXM-16": {"en": ["transcript", "final transcript", "how do i get my transcript"]},
+    "FEE-01": {"en": ["how can i pay my fee challan", "how do i pay my fee challan",
+                      "fee payment", "how to pay fee"]},
+    "FAC-02": {
+        "en": ["library hours", "library timings", "when does the library open",
+               "what are the library hours", "is the library open on sunday"],
+        "ur": ["لائبریری کب کھلتی ہے"],
+        "roman": ["library kab khulti hai"],
+        "pa-PK": ["library kado khuldi ae", "لائبریری کدوں کھلدی اے"],
+        "pa-IN": ["ਲਾਇਬ੍ਰੇਰੀ ਕਦੋਂ ਖੁੱਲ੍ਹਦੀ ਹੈ"],
+    },
+    "FAC-04": {"en": ["hostel", "hostels", "is there a hostel"]},
+}
+
+
+def normalize_question(text):
+    return " ".join(text.casefold().split()).strip(" .!?؟۔")
+
+
+@lru_cache(maxsize=1)
+def _question_index(stamp):
+    index = {}
+    for entry in load_entries():
+        key = entry["id"]
+        for lang, aliases in QUESTION_ALIASES.get(key, {}).items():
+            for alias in aliases:
+                index[normalize_question(alias)] = key, lang
+        for field, lang in (("q", "en"), ("uq", "ur"), ("rq", "roman")):
+            if entry[field]:
+                index[normalize_question(entry[field])] = key, lang
+    return index
+
+
+def exact_question(text):
+    return _question_index(HANDBOOK_PATH.stat().st_mtime_ns).get(normalize_question(text))
+
+
 @lru_cache(maxsize=2)
 def _load_entries(path: str, stamp: int) -> tuple[dict, ...]:
     del stamp
@@ -452,6 +505,7 @@ def _load_entries(path: str, stamp: int) -> tuple[dict, ...]:
                     "questions": [question for question in questions if question],
                     "uq": block.get("uq", ""),
                     "rq": block.get("rq", ""),
+                    "query_sets": [frozenset(_content_query(q)) for q in questions if q],
                     "q_terms": frozenset(question_counts),
                     "tf": dict(term_counts),
                     "length": sum(term_counts.values()) or 1,
@@ -501,8 +555,7 @@ def _bm25(query: Counter, entry: dict, document_frequency: Counter, average_leng
         score += idf * (frequency * (k1 + 1) / denominator) * (1 + math.log(query_count))
     overlap = asked & entry["q_terms"]
     score += 1.5 * len(overlap) / max(1.0, len(entry["q_terms"]) ** 0.5)
-    for question in entry["questions"]:
-        terms = set(_content_query(question))
+    for terms in entry["query_sets"]:
         if not terms:
             continue
         if terms <= asked:
@@ -516,16 +569,21 @@ def _bm25(query: Counter, entry: dict, document_frequency: Counter, average_leng
     return score
 
 
+@lru_cache(maxsize=2)
+def _corpus(path, stamp):
+    entries = _load_entries(path, stamp)
+    frequency = Counter(term for e in entries for term in e["tf"])
+    average = sum(e["length"] for e in entries) / max(len(entries), 1)
+    return entries, frequency, average
+
+
 def _scored(message: str) -> list[tuple[float, float, dict]]:
-    entries = list(load_entries())
+    stamp = HANDBOOK_PATH.stat().st_mtime_ns
+    entries, document_frequency, average_length = _corpus(str(HANDBOOK_PATH), stamp)
     if not entries:
         return []
     query = _content_query(message)
-    document_frequency: Counter = Counter()
-    for entry in entries:
-        document_frequency.update(entry["tf"].keys())
-    average_length = sum(entry["length"] for entry in entries) / len(entries)
-    vectors = semantic_scores(message, entries, HANDBOOK_PATH.stat().st_mtime_ns)
+    vectors = semantic_scores(message, list(entries), stamp)
     rows = []
     for entry in entries:
         lexical = _bm25(query, entry, document_frequency, average_length, len(entries))

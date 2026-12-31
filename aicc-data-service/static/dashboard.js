@@ -207,7 +207,7 @@ export async function loadDashboard(refresh = false) {
   const refreshBtn = document.getElementById("refreshStatsBtn");
   if (refreshBtn) refreshBtn.disabled = true;
   try {
-    const response = await fetch(`/api/stats${refresh ? "?refresh=true" : ""}`);
+    const response = await fetch(`/api/stats${refresh ? "?refresh=true" : ""}`, {headers: {"X-AICC-Dashboard": "1"}});
     const text = await response.text();
     const data = text ? JSON.parse(text) : null;
     if (!response.ok) {

@@ -159,7 +159,6 @@ def _delete_mobile_account(identifier: str) -> bool:
     return True
 
 
-@router.post("/bootstrap")
 def bootstrap_admin():
     username = settings.admin_username.strip().lower()
     if not username:
