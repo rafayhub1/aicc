@@ -96,6 +96,42 @@ class HandbookContract(unittest.TestCase):
             self.assertNotIn("private previous", str(payload))
             self.assertEqual(payload["model"], "qwen/qwen3.8-27b")
 
+    def test_urdu_library_prompt_uses_translation_and_separate_citations(self):
+        answer = {"ids": ["FAC-02"], "answer": "لائبریری پیر سے اتوار تک یونیورسٹی کے اوقات میں کھلی ہے۔"}
+        with patch.object(rag.settings, "groq_api_key", "test"), \
+             patch.object(rag, "_prompt", return_value=answer) as prompt:
+            result = rag.reply("library hours", [], language="ur", generate=True)
+        self.assertEqual(result["mode"], "generated")
+        self.assertEqual(result["language"], "ur")
+        self.assertEqual(result["sources"][0]["id"], "FAC-02")
+        task, data = prompt.call_args.args
+        self.assertIn("Urdu in Urdu script", task)
+        self.assertEqual(data["numbers"], [])
+        self.assertEqual(data["sources"][0]["translation"],
+                         rag.reply("library hours", [], language="ur")["text"])
+
+    def test_explicit_languages_keep_the_attendance_rule_and_number(self):
+        for lang, script in (("roman", "Latin"), ("pa-PK", "Shahmukhi"), ("pa-IN", "Gurmukhi")):
+            with self.subTest(lang=lang):
+                rule = rag.reply("minimum attendance", [], language=lang)
+                answer = {"ids": ["ACP-01"], "answer": rule["text"]}
+                with patch.object(rag.settings, "groq_api_key", "test"), \
+                     patch.object(rag, "_prompt", return_value=answer) as prompt:
+                    result = rag.reply("minimum attendance", [], language=lang, generate=True)
+                task, data = prompt.call_args.args
+                self.assertIn(script, task)
+                self.assertEqual(data["numbers"], ["80%"])
+                self.assertEqual(data["sources"][0]["translation"], rule["text"])
+                self.assertEqual(result["mode"], "generated")
+                self.assertEqual(result["sources"], rule["sources"])
+
+    def test_urdu_generation_keeps_safe_fallback_for_invalid_content(self):
+        for answer in ("Open Monday through Sunday.", "لائبریری صبح 9 بجے کھلتی ہے۔"):
+            with self.subTest(answer=answer), patch.object(rag.settings, "groq_api_key", "test"), \
+                 patch.object(rag, "_prompt", return_value={"answer": answer, "ids": ["FAC-02"]}):
+                result = rag.reply("library hours", [], language="ur", generate=True)
+                self.assertEqual(result, rag.reply("library hours", [], language="ur"))
+
     def test_bad_generation_or_quota_falls_back_to_the_cited_rule(self):
         for response in [
             {"ids": ["ACP-01"], "answer": "You need 85%."},

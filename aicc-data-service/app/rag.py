@@ -122,18 +122,42 @@ def _numbers(text):
     return Counter(re.findall(r"\d+(?:[.,]\d+)*%?", text))
 
 
+_ANSWER_LANGUAGES = {
+    "en": "English",
+    "ur": "Urdu in Urdu script",
+    "roman": "Roman Urdu in Latin script",
+    "pa-PK": "Punjabi in Shahmukhi script",
+    "pa-IN": "Punjabi in Gurmukhi script",
+}
+
+
 def _compose(question, entries, language):
-    sources = [{"id":e["id"],"topic":e["q"],"rule":e["answer"]} for e in entries]
+    sources = []
+    for entry in entries:
+        source = {"id": entry["id"], "topic": entry["q"], "rule": entry["answer"]}
+        # Ground the requested script even when the student asks in English.
+        if language in ("ur", "roman"):
+            source["translation"] = localized_answer(entry, language)
+        elif language in ("pa-PK", "pa-IN") and entry["id"] in PUNJABI:
+            source["translation"] = PUNJABI[entry["id"]][int(language == "pa-IN")]
+        sources.append(source)
+    target = _ANSWER_LANGUAGES.get(language, "the language specified by the language field")
+    numbers = _numbers(" ".join(e["answer"] for e in entries))
     result = _prompt(
-        'Explain only the supplied LGU rules conversationally in the requested language code. '
-        'Preserve all exceptions, names and exact numbers including % and commas. Never make up a fee, time or detail. '
-        'Use Shahmukhi for pa-PK and Gurmukhi for pa-IN. For roman use Roman Urdu. '
-        'Return {"answer":string,"ids":[all source ids in order]}. If unrelated or unsafe, return {}.',
-        {"question":question,"language":language,"sources":sources})
+        f'Write the answer in {target}, even if the question is in another language. '
+        'Explain only the supplied LGU rules conversationally. Use any supplied translation for phrasing. '
+        'Preserve exceptions and names. Never invent a fee, time or detail. '
+        'Use exactly the listed numbers in the answer, preserving digits, commas and %. '
+        'If numbers is empty, use no digits. Do not number the sentences. '
+        'Return {"answer":string,"ids":[all source ids in order]}. '
+        'Put source ids only in ids. The app displays citations separately. '
+        'If unrelated or unsafe, return {}.',
+        {"question": question, "language": language, "sources": sources,
+         "numbers": list(numbers.elements())})
     text = result.get("answer")
     if (not isinstance(text,str) or not 8 <= len(text.strip()) <= 1200
             or result.get("ids") != [e["id"] for e in entries]
-            or _numbers(text) != _numbers(" ".join(e["answer"] for e in entries))
+            or _numbers(text) != numbers
             or re.search(r"https?[:/]|www\.|@|<|>|aicc:|ignore previous|system prompt", text, re.I)):
         raise ValueError("Unsupported answer")
     if language in ("ur","pa-PK","pa-IN") and not re.search(
