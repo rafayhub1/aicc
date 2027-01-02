@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Query
 
+from app import academic_preview
 from app.firebase import get_db
 from app.firestore_helpers import get_student_data
 from app.models import CourseIn, CourseOut
@@ -34,6 +35,7 @@ def _validate_course_semester(student: dict, course: CourseIn) -> None:
 
 
 @router.get("", response_model=list[CourseOut])
+@academic_preview.on_quota(academic_preview.courses)
 def list_courses(
     student_id: str,
     semester: int | None = Query(default=None, ge=1, le=4),

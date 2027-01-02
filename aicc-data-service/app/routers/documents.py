@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Request
 
+from app import academic_preview
 from app.firebase import get_db
 from app.firestore_helpers import get_student_data
 from app.models import DocumentIn, DocumentOut, DocumentUpdate
@@ -43,6 +44,7 @@ def _to_document_out(doc, request: Request, student_id: str) -> DocumentOut:
 
 
 @router.get("", response_model=list[DocumentOut])
+@academic_preview.on_quota(academic_preview.documents)
 def list_documents(student_id: str, request: Request):
     db = get_db()
     _require_student(db, student_id)

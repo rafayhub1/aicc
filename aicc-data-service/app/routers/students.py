@@ -6,6 +6,7 @@ The document id is the registration number, for example FA26-BSCS-001.
 from fastapi import APIRouter, HTTPException, Query
 
 from app.academics import DEPARTMENT_CODES, SECTIONS
+from app import academic_preview
 from app.firebase import get_db
 from app.firestore_helpers import delete_subcollections, student_exists
 from app.models import StudentIn, StudentOut, StudentUpdate
@@ -26,6 +27,7 @@ def student_response(doc) -> StudentOut:
 
 
 @router.get("", response_model=list[StudentOut])
+@academic_preview.on_quota(academic_preview.roster)
 def list_students(
     department: str | None = Query(default=None),
     semester: int | None = Query(default=None, ge=1, le=4),
@@ -62,6 +64,7 @@ def create_student(student: StudentIn):
 
 
 @router.get("/{student_id}", response_model=StudentOut)
+@academic_preview.on_quota(academic_preview.profile)
 def get_student(student_id: str):
     """Return one student by registration number."""
     db = get_db()

@@ -1,3 +1,21 @@
+export async function readResponse(response) {
+  const text = await response.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`The data service is temporarily unavailable (HTTP ${response.status}). Try again later.`);
+  }
+  if (!response.ok) {
+    const detail = data?.detail;
+    const message = Array.isArray(detail)
+      ? detail.map((item) => item.msg || JSON.stringify(item)).join(", ")
+      : detail || response.statusText || `Request failed (HTTP ${response.status})`;
+    throw new Error(message);
+  }
+  return data;
+}
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -208,11 +226,10 @@ export async function loadDashboard(refresh = false) {
   if (refreshBtn) refreshBtn.disabled = true;
   try {
     const response = await fetch(`/api/stats${refresh ? "?refresh=true" : ""}`, {headers: {"X-AICC-Dashboard": "1"}});
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : null;
-    if (!response.ok) {
-      const detail = data?.detail;
-      throw new Error(typeof detail === "string" ? detail : "Could not load cohort analytics");
+    const data = await readResponse(response);
+    if (!data) throw new Error("The data service returned an empty overview.");
+    if (data.source === "demo") {
+      showDashboardError("Read-only demo overview. Firestore has reached its quota. These are the original sample records and may differ from recent edits.");
     }
     lastPayload = data;
     document.getElementById("kpiTotal").textContent = String(data.totalStudents ?? "—");
@@ -222,7 +239,9 @@ export async function loadDashboard(refresh = false) {
       data.averageAttendance == null ? "—" : `${Number(data.averageAttendance).toFixed(1)}%`;
     document.getElementById("kpiPending").textContent = String(data.pendingDocuments ?? "—");
     const chip = document.getElementById("kpiTotalChip");
-    if (chip) chip.textContent = data.cached ? "Cached · 24 cohorts" : "Live · 24 cohorts";
+    if (chip) chip.textContent = data.source === "demo" ? "Demo · 24 cohorts"
+      : data.asOf ? "Daily summary · " + new Date(data.asOf * 1000).toLocaleDateString()
+      : "24 cohorts";
     draw(data);
     renderAtRisk(data.atRisk || []);
   } catch (error) {

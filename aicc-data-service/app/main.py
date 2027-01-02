@@ -15,7 +15,9 @@ load_dotenv()
 from fastapi import Depends, FastAPI, Request, HTTPException
 from pydantic import BaseModel, Field
 from app.access import academic_access, client, limit
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from google.api_core.exceptions import ResourceExhausted
+from app.academic_preview import UNAVAILABLE
 from fastapi.staticfiles import StaticFiles
 
 from app.routers import (
@@ -71,6 +73,13 @@ app.include_router(chat.router, prefix="/api")
 app.include_router(places.router, prefix="/api")
 app.include_router(navigation.router)
 app.include_router(docs_pages.router, dependencies=[Depends(academic_access)])
+
+
+@app.exception_handler(ResourceExhausted)
+async def exhausted(request: Request, exc: ResourceExhausted):
+    academic = request.url.path.startswith(("/api/students", "/api/registration-check", "/api/stats", "/students/"))
+    detail = UNAVAILABLE if academic else "The data service is temporarily unavailable. Please try again later."
+    return JSONResponse({"detail": detail}, status_code=503, headers={"Retry-After": "60"})
 
 
 @app.middleware("http")

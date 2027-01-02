@@ -1,4 +1,4 @@
-import { loadDashboard } from "./dashboard.js";
+import { loadDashboard, readResponse } from "./dashboard.js?v=quota1";
 
 const API = "/api";
 
@@ -158,7 +158,12 @@ function updateStats(students, student = null) {
   }
 }
 
+let preview = false;
+let rosterLoaded = false;
 async function api(path, options = {}) {
+  if (preview && (options.method || "GET") !== "GET") {
+    throw new Error("Demo records are read-only. Reload after the database recovers.");
+  }
   const response = await fetch(`${API}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", "X-AICC-Dashboard": "1", ...(options.headers || {}) },
@@ -168,18 +173,15 @@ async function api(path, options = {}) {
     return null;
   }
 
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
-
-  if (!response.ok) {
-    const detail = data?.detail;
-    const message = Array.isArray(detail)
-      ? detail.map((item) => item.msg || JSON.stringify(item)).join(", ")
-      : detail || response.statusText;
-    throw new Error(message);
+  if (response.headers.get("X-AICC-Source") === "demo") {
+    preview = true;
+    document.getElementById("previewNotice").classList.remove("hidden");
+    els.newStudentBtn.disabled = true;
+    els.saveStudentBtn.disabled = true;
+    els.deleteStudentBtn.disabled = true;
+    document.querySelectorAll("#studentPanel form").forEach(form => { form.inert = true; });
   }
-
-  return data;
+  return readResponse(response);
 }
 
 function fillSelect(select, options, includeAll = false) {
@@ -256,7 +258,7 @@ function renderStudentList() {
       </div>
       <span class="cgpa-chip ${cgpaClass(student.cgpaOverall)}">${cgpa}</span>
     `;
-    li.addEventListener("click", () => selectStudent(student.id));
+    li.addEventListener("click", () => selectStudent(student.id).catch(handleError));
     els.studentList.appendChild(li);
   });
 }
@@ -271,6 +273,7 @@ async function loadStudents() {
   const query = params.toString();
   const students = await api(`/students${query ? `?${query}` : ""}`);
   loadedStudents = students;
+  rosterLoaded = true;
   renderStudentList();
 
   if (selectedStudentId && !isNewStudent) {
@@ -442,8 +445,8 @@ async function selectStudent(studentId) {
   showTab("profile");
   fillStudentForm(student);
   await loadSubcollections(studentId);
-  const students = await loadStudents();
-  updateStats(students, student);
+  renderStudentList();
+  updateStats(loadedStudents, student);
 }
 
 function startNewStudent() {
@@ -462,7 +465,7 @@ function startNewStudent() {
   els.registrationNumber.value = "";
   clearSubcollections();
   renderStudentList();
-  loadStudents().then((students) => updateStats(students));
+  updateStats(loadedStudents);
 }
 
 function readStudentForm() {
@@ -498,6 +501,7 @@ async function saveStudent() {
     showStatus("Student record updated.");
   }
 
+  await loadStudents();
   await selectStudent(selectedStudentId);
 }
 
@@ -622,6 +626,7 @@ function showView(name) {
   els.pageKicker.textContent = dashboard ? "Overview" : "Records";
   els.pageTitle.textContent = dashboard ? "Cohort dashboard" : "Students";
   if (dashboard) loadDashboard().catch(handleError);
+  else if (!rosterLoaded && catalog) loadStudents().catch(handleError);
 }
 
 function syncThemeLabel() {
@@ -678,7 +683,8 @@ async function init() {
   syncThemeLabel();
   catalog = await api("/catalog");
   populateCatalogDropdowns();
-  await Promise.all([loadStudents(), loadDashboard()]);
+  if (!els.viewStudents.classList.contains("hidden") && !rosterLoaded) await loadStudents();
+  else await loadDashboard();
 }
 
 init().catch(handleError);

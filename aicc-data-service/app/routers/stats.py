@@ -1,15 +1,25 @@
 """Campus-wide counts and CGPA bands for the admin dashboard. GET /api/stats."""
 
 import time
+from functools import lru_cache
+from threading import Lock
+
+from google.api_core.exceptions import GoogleAPICallError
 
 from fastapi import APIRouter
 
 from app.academics import DEPARTMENTS, SECTIONS, SEMESTERS
 from app.firebase import get_db
+from app import academic_preview
+from app.demo_data import course_rows, document_rows
 
 router = APIRouter(tags=["stats"])
 
+# An uncached overview reads about 15,000 Firestore documents. Keep the
+# summary across Render cold starts and never let Refresh bypass the scan limit.
+_SNAPSHOT_SECONDS = 86400
 _CACHE_TTL_SECONDS = 300
+_lock = Lock()
 _cache: dict = {"expires": 0.0, "payload": None}
 
 
@@ -37,27 +47,36 @@ def _compute() -> dict:
         data["id"] = doc.id
         students.append(data)
 
+    def attendance():
+        for doc in db.collection_group("courses").stream():
+            parent = doc.reference.parent.parent
+            if parent is not None:
+                yield parent.id, (doc.to_dict() or {}).get("attendancePercent")
+
+    pending = sum(1 for doc in db.collection_group("documents").stream()
+                  if (doc.to_dict() or {}).get("status") == "pending")
+    return _summarize(students, attendance(), pending)
+
+
+@lru_cache(maxsize=1)
+def _demo_summary():
+    students = list(academic_preview.students().values())
+    attendance = ((s["id"], row["attendancePercent"]) for s in students
+                  for _, row in course_rows(s))
+    pending = sum(row["status"] == "pending" for s in students for _, row in document_rows(s))
+    return {**_summarize(students, attendance, pending), "source": "demo", "cached": False}
+
+
+def _summarize(students, attendance, pending_documents):
     dept_of = {student["id"]: student.get("department") for student in students}
     attendance_by_student: dict[str, list[float]] = {}
     attendance_by_dept: dict[str, list[float]] = {}
-
-    for doc in db.collection_group("courses").stream():
-        data = doc.to_dict() or {}
-        parent = doc.reference.parent.parent
-        if parent is None:
-            continue
-        student_id = parent.id
-        percent = float(data.get("attendancePercent") or 0)
+    for student_id, raw in attendance:
+        percent = float(raw or 0)
         attendance_by_student.setdefault(student_id, []).append(percent)
         department = dept_of.get(student_id)
         if department:
             attendance_by_dept.setdefault(department, []).append(percent)
-
-    pending_documents = 0
-    for doc in db.collection_group("documents").stream():
-        data = doc.to_dict() or {}
-        if data.get("status") == "pending":
-            pending_documents += 1
 
     cgpa_values = [
         float(student["cgpaOverall"])
@@ -131,14 +150,32 @@ def _compute() -> dict:
     }
 
 
+def _snapshot():
+    ref = get_db().collection("_aicc_cache").document("cohort_v1")
+    saved = ref.get().to_dict() or {}
+    if (saved.get("asOf", 0) > time.time() - _SNAPSHOT_SECONDS
+            and "totalStudents" in saved):
+        return saved, True, _CACHE_TTL_SECONDS
+    payload = {**_compute(), "asOf": int(time.time())}
+    try:
+        ref.set(payload)
+    except GoogleAPICallError:
+        # If the write budget is exhausted, keep this instance from rescanning.
+        return payload, False, _SNAPSHOT_SECONDS
+    return payload, False, _CACHE_TTL_SECONDS
+
+
 @router.get("/stats")
 def get_stats(refresh: bool = False):
-    now = time.monotonic()
-    cached = _cache["payload"]
-    if not refresh and cached is not None and now < _cache["expires"]:
-        return {**cached, "cached": True}
+    with _lock:
+        cached = _cache["payload"]
+        if cached is not None and time.monotonic() < _cache["expires"]:
+            return {**cached, "cached": True}
+        return _load_summary()
 
-    payload = _compute()
-    _cache["payload"] = payload
-    _cache["expires"] = now + _CACHE_TTL_SECONDS
-    return {**payload, "cached": False}
+
+@academic_preview.on_quota(_demo_summary)
+def _load_summary():
+    payload, reused, ttl = _snapshot()
+    _cache.update(payload=payload, expires=time.monotonic() + ttl)
+    return {**payload, "cached": reused}

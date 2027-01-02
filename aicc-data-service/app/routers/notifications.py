@@ -5,6 +5,7 @@ from google.cloud import firestore
 from pydantic import BaseModel, Field
 
 from app import push
+from app import academic_preview
 from app.firebase import get_db
 from app.firestore_helpers import get_student_data
 from app.models import NotificationIn, NotificationOut, NotificationUpdate
@@ -48,6 +49,7 @@ def _to_notification_out(doc) -> NotificationOut:
 
 
 @router.get("", response_model=list[NotificationOut])
+@academic_preview.on_quota(academic_preview.notices)
 def list_notifications(student_id: str):
     db = get_db()
     _require_student(db, student_id)
